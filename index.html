@@ -238,7 +238,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 01/01 · v279</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 01/01 · v280</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -867,13 +867,16 @@ function seroTitle(L,i){const n=L[i];const nx=L[i+1]||'';
     if(!q){const z=/^(RESULTADO\s*:?\s*)?(NAO REAGENTE|REAGENTE|INCONCLUSIVO|INDETERMINADO|NEGATIVO|POSITIVO|NAO DETECTADO|DETECTADO)\b(?!\s*:)/.exec(t);if(z){q=z[2];used.push(j);continue}}
     if(!num){const z=/(VALOR|S\/CO|INDICE|LEITURA)[^:\d]*:\s*([<>]?\s*\d+(?:[.,]\d+)?)/.exec(t)||(/^(INDICE|AMOSTRA:?)$/.test(L[j-1]||'')&&/^([<>]?\s*\d+(?:[.,]\d+)?)$/.exec(t));if(z){num=(z[2]||z[1]).replace(/\s+/g,'');used.push(j)}}}
   if(!q)return null;return {abbr:ab,v:qabbr(q)+(num?' '+num:''),used}}
+// método do anti-DNA: o primeiro citado no laudo (E = ELISA e similares, F = imunofluorescência)
+function dnaMet(s){const m=/(CRITHIDIA|IMUNOFLUOR|\bIFI\b)|(ELISA|IMUNOENZIM|ENZIMAIMUNO|QUIMIOLUM|FLUOROENZIM|FLUORIMETR|\bFEIA\b)/.exec(String(s||''));return m?m[1]?'F':'E':''}
 function hcBlock(L,raw,i){const n=L[i].replace(/^ANTICORPOS? (?=ANTI)/,'');
   const isTitle=/,\s*(SORO|PLASMA|SANGUE)|\bSANGUE\b\s*-/.test(n);if(!isTitle)return null;
   const stop=t=>/COLETADO EM|^PEDIDO\s*:|RESULTADO DOS \d+ ULTIMOS/.test(t);
-  if(/^ANTI-?DNA\b/.test(n)){let j=i+1,eq=null,val=null,ifi=null;const blk=[n];
+  if(/^ANTI-?DNA\b/.test(n)){let j=i+1,eq=null,val=null,ifi=null,tit=null;const blk=[n];
     for(;j<Math.min(L.length,i+30);j++){const t=(L[j]||'').replace(/^ANTICORPOS? (?=ANTI)/,'');if(!t)continue;if(stop(t))break;blk.push(t);
       let z=/ELISA\s*:\s*(NAO REAGENTE|REAGENTE|NEGATIVO|POSITIVO|INDETERMINADO|DUVIDOSO)/.exec(t);if(z){eq=z[1];continue}
-      z=/IFI\s*:\s*(NAO REAGENTE|REAGENTE|NEGATIVO|POSITIVO)/.exec(t);if(z){ifi=z[1];continue}
+      z=/IFI\s*:\s*(NAO REAGENTE|REAGENTE|NEGATIVO|POSITIVO)/.exec(t);if(z){ifi=z[1];const q=/\b1\s*[\/:]\s*(\d{2,5})\b/.exec(t);if(q)tit='1/'+q[1];continue}
+      if(ifi&&!tit){z=/^(?:TITULO|DILUICAO)[^\d]{0,15}1\s*[\/:]\s*(\d{2,5})\b/.exec(t);if(z){tit='1/'+z[1];continue}}
       if(!val){z=/^(VALOR\s*:|ANTI-?DNA[^0-9]*?(\([^)]*\))?)\s*([<>]?\s*\d+(?:[.,]\d+)?)\s*(UI|U\/ML|UI\/ML)?/.exec(t);if(z&&!/\d\s*:\s*(NEG|POS)/.test(t.slice(0,z.index+z[0].length+3)))val=z[3].replace(/\s+/g,'')}}
     {const z=/^ANTI-?DNA[^0-9]*?\s([<>]?\d+(?:[.,]\d+)?)\s*(UI|U\/ML)/.exec(n);if(z&&!val)val=z[1]}
     if(!eq&&!val&&!ifi)return null;
@@ -885,7 +888,7 @@ function hcBlock(L,raw,i){const n=L[i].replace(/^ANTICORPOS? (?=ANTI)/,'');
       if(!st&&(m=/<\s*(\d+(?:[.,]\d+)?)\s*:?\s*(NEGATIVO|NAO REAGENTE)|(NEGATIVO|NAO REAGENTE)\s*:?\s*<\s*(\d+(?:[.,]\d+)?)/.exec(B)))st=num<parseFloat((m[1]||m[4]).replace(',','.'))?'negativo':'positivo';
       if(/^</.test(val||''))st='negativo'}
     const ifs=ifi?(/NAO REAGENTE|NEGATIVO/.test(ifi)?'negativo':'positivo'):null;
-    const txt='Anti-dsDNA ELISA '+(st||'?')+(val?' ('+val+')':'')+(ifs?' e IFI '+ifs:'');
+    const txt='Anti-dsDNA ELISA '+(st||'?')+(val?' ('+val+')':'')+(ifs?' e IFI '+ifs+(tit&&ifs=='positivo'?' ('+tit+')':''):'');
     return {abbr:'AntiDNA',cat:'Autoimunidade',v:'TXT:'+txt,end:j}}
   if(/^FAN\b|FATOR ANTI-?NUCLEO|ANTICORPOS ANTI-?(NUCLEO|CELULAS?)\b|AUTOANTICORPOS ANTI-?CELULAS/.test(n)){
     const pad=[],tit=[];let pos=false,neg=false,j=i+1;
@@ -1264,7 +1267,7 @@ let date=opt.dflt,sec=null,secAge=0,lab=null,Q=[],qSign='',evo=false,lastTrail=0
       const b=/PADR(AO|OES)\s*:?\s*(.+)/.exec(n);if(b&&!p){used.add(j);const rr=(raw[j]||'').replace(/^[^:]*:/,'').replace(/\s*(Valor|VALOR|Refer|REFER).*/,'').replace(/\s+/g,' ').trim();p=(rr||b[2]).toLowerCase().replace(/\(([a-z])-anca\)/,(x,c)=>'('+c.toUpperCase()+'-ANCA)').slice(0,60)}}
     return [t,p]};
   let lastJ=-1,skipTo=false,skipLoc=false;
-  const add=(abbr,cat,v,src)=>{if(v==null||abbr==='RDWsd')return;{const pv=res.length&&res[res.length-1];if(pv&&pv.abbr===abbr&&pv.date===date&&/^(Pos|Neg|R|NR)$/.test(pv.v)&&/^[<>]?\d[\d.,]*$/.test(v)){pv.v+=' '+v;return}}if(v.startsWith('RET:')){const [p,a]=v.slice(4).split('|');if(p)res.push({abbr:'Ret',cat,v:p+'%',date});if(a)res.push({abbr:'RetAbs',cat,v:a,date});return}res.push({abbr,cat,v,date,src})};
+  const add=(abbr,cat,v,src)=>{if(v==null||abbr==='RDWsd')return;{const pv=res.length&&res[res.length-1];if(pv&&pv.abbr===abbr&&pv.date===date&&!(abbr==='AntiDNA'&&dnaMet(pv.src)&&dnaMet(src)&&dnaMet(pv.src)!==dnaMet(src))&&/^(Pos|Neg|R|NR)$/.test(pv.v)&&/^[<>]?\d[\d.,]*$/.test(v)){pv.v+=' '+v;return}}if(v.startsWith('RET:')){const [p,a]=v.slice(4).split('|');if(p)res.push({abbr:'Ret',cat,v:p+'%',date});if(a)res.push({abbr:'RetAbs',cat,v:a,date});return}res.push({abbr,cat,v,date,src})};
   for(let k=0;k<L.length;k++)if(L[k])L[k]=L[k].replace(/(?<![\d.,])\d+\s*(?:ª|º|A|O)?\s*AMOSTRA\b/g,' AMOSTRA');
   for(let k=0;k<L.length;k++)if(/^EXAMES EM ANDAMENTO\b/.test(L[k]||'')){L[k]='';if(/^\(/.test(L[k+1]||''))L[k+1]=''}
   if(/SACLAB@INCOR|INCOR - HCFMUSP - LABORATORIO/.test(L.join(' ')))for(let i=0;i<L.length;i++){const RL=/^([^:\d]+?)\s*:\s*(-?\d[\d.,]*\s*A\s+\d.*)$/;let n=0;while(i+n<L.length&&RL.test(L[i+n]||''))n++;if(!n)continue;
@@ -1353,8 +1356,8 @@ let date=opt.dflt,sec=null,secAge=0,lab=null,Q=[],qSign='',evo=false,lastTrail=0
     if(v==null)v=lookahead(i,hit.abbr);
     if(v==null&&!TITER.has(hit.abbr)){Q.push({abbr:hit.abbr,cat:hit.cat,sign});continue}
     if(v!=null&&sign&&/^\d/.test(v))v=sign+v;
-    if(hit.abbr==='VDRL'||hit.abbr==='AntiDNA'){let tit=null,pos=false;
-      for(let j=i;j<Math.min(L.length,i+25);j++){const n2=j===i?hit.rest:L[j];if(!n2)continue;if(j>i&&DATE_LBL.test(n2))break;
+    if(hit.abbr==='VDRL'||hit.abbr==='AntiDNA'){let tit=null,pos=false,viu=false;
+      for(let j=i;j<Math.min(L.length,i+25);j++){const n2=j===i?hit.rest:L[j];if(!n2)continue;if(j>i&&DATE_LBL.test(n2))break;if(j>i&&hit.abbr==='AntiDNA'&&viu&&/^(ANTICORPOS? )?(ANTI-? ?(DS-?)?DNA|DNA (NATIVO|DUPLA))/.test(n2)&&!/\d/.test(n2))break;if(/^RESULTADO|(^|[\s:])(NAO )?REAGENTE\b|NEGATIVO\b|POSITIVO\b/.test(n2))viu=true;
         const pm=/(^|[\s:])(REAGENTE|POSITIVO)\b/.exec(n2);const neg=/(^|[\s:])(NAO\s+REAGENTE|NEGATIVO)\b/.exec(n2);
         if(pm&&(!neg||neg.index>pm.index)&&!/^\s*(REAGENTE|POSITIVO)\s*:/.test(n2)){pos=true;const tm=/\b1\s*[\/:]\s*(\d{1,5})\b/.exec(n2.slice(pm.index));if(tm)tit='1/'+tm[1]}
         else if(pos&&!tit){const tm=/^(TITULO|DILUICAO)[^\d]{0,15}1\s*[\/:]\s*(\d{1,5})\b/.exec(n2);if(tm)tit='1/'+tm[2]}}
@@ -1368,7 +1371,11 @@ let date=opt.dflt,sec=null,secAge=0,lab=null,Q=[],qSign='',evo=false,lastTrail=0
   {const num=v=>parseFloat(String(v).replace(/\.(?=\d{3}\b)/g,'').replace(',','.'));for(const r of res.filter(x=>x.abbr==='U.Prot')){const dk=JSON.stringify(r.date);const c=res.find(x=>x.abbr==='U.Cr'&&JSON.stringify(x.date)===dk);if(!c||res.some(x=>x.abbr==='P/C'&&JSON.stringify(x.date)===dk))continue;if(!/MG\/DL/.test(r.src||'')||!/MG\/DL/.test(c.src||''))continue;const p=num(r.v),k=num(c.v);if(!(p>=0)||!(k>0)||/^[<>]/.test(r.v))continue;const g=p/k;res.push({abbr:'P/C',cat:r.cat,v:(g<0.1?g.toFixed(3):g.toFixed(2)).replace('.',','),date:r.date,src:''})}}
   if(RDX.length){const dk=d=>d?d.y+'-'+d.m+'-'+d.d:'';const days=new Set(res.concat(RDX.filter(x=>!x.evo)).map(x=>dk(x.date)));const keep=RDX.filter(x=>!x.evo||(days.has(dk(x.date))&&x.abbr!=='Seg'));RDX.length=0;RDX.push(...keep)}
   if(RDX.length){res.unshift(...RDX);if(!lab)lab="Rede D'Or"}
-  for(const r of res)if((r.abbr==='VDRL'||r.abbr==='AntiDNA')&&!/\b1\//.test(r.v||'')){const o=res.find(x=>x.abbr===r.abbr&&JSON.stringify(x.date)===JSON.stringify(r.date)&&/\b1\//.test(x.v||''));if(o)r.v=o.v}
+  // anti-DNA por ELISA e por imunofluorescência no mesmo dia: um item só, com os dois resultados
+  {const met=x=>/\b1\//.test(x.v||'')?'F':dnaMet(x.src),st=x=>({positivo:'positivo',negativo:'negativo',indeterminado:'duvidoso'})[aClass(x).s]||'?',l=res.filter(x=>x.abbr==='AntiDNA'&&!/^TXT:/.test(x.v||''));
+   for(const e of l.filter(x=>met(x)==='E')){const f=l.find(x=>met(x)==='F'&&!x.fora&&JSON.stringify(x.date)===JSON.stringify(e.date));if(!f)continue;const n=/[<>≤≥]?\d+(?:[.,]\d+)?/.exec(e.v),t=/1\/\d+/.exec(f.v),sf=st(f);e.v='TXT:Anti-dsDNA ELISA '+st(e)+(n?' ('+n[0]+')':'')+(sf==='?'?'':' e IFI '+sf+(t&&sf==='positivo'?' ('+t[0]+')':''));f.fora=1}
+   for(let k=res.length-1;k>=0;k--)if(res[k].fora)res.splice(k,1)}
+  for(const r of res)if((r.abbr==='VDRL'||r.abbr==='AntiDNA')&&!/\b1\//.test(r.v||'')){const o=res.find(x=>x.abbr===r.abbr&&JSON.stringify(x.date)===JSON.stringify(r.date)&&/\b1\//.test(x.v||''));if(o){r.v0=r.v;r.v=o.v}}
   {const dk=d=>d?[d.y,d.m,d.d].join('-'):'';const num=v=>{const m=/(\d+(?:[.,]\d+)?)/.exec(String(v||''));return m&&!/[<>]/.test(String(v))?parseFloat(m[1].replace(',','.')):NaN};
    for(const p of res.filter(x=>x.abbr==='U.Prot')){const k=dk(p.date);if(res.some(x=>x.abbr==='P/C'&&dk(x.date)===k))continue;const c=res.find(x=>x.abbr==='U.Cr'&&dk(x.date)===k);if(!c)continue;const a=num(p.v),b=num(c.v);if(!(a>=0&&b>0))continue;const r=a/b;const cat=(res.find(x=>x.abbr==='U.Cr')||{}).cat;res.push({abbr:'P/C',cat,v:(r<0.1?r.toFixed(3):r.toFixed(2)).replace('.',','),date:p.date,src:'calculado: '+p.v+' / '+c.v})}}
   for(const r of res)if(/^(aCL|aB2GP1|AL|aPS|aPT|aPE)(\.|$)/.test(r.abbr))r.cat='Autoimunidade';
