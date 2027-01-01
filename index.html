@@ -238,7 +238,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 01/01 · v280</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 01/01 · v281</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -2396,6 +2396,8 @@ window.calcPele=()=>{const p=paCalc(),b=bsCalc(),[a,d]=cdCalc(),c=clCalc(),o=roC
 window.calcOsteo=()=>{const a=arCalc(),d=dpCalc(),x=axCalc(),m=mmCalc(),e=enCalc(),o=[],es=[];if(d.j&&!jVaz('dp'))o.push(jExa(false,jConta('dp',false,68,66)));else if(!jVaz('ar'))o.push(a.j);
  if(E.size){const q=[enU('s')&&'SPARCC '+e.s+'/16',enU('m')&&'MASES '+e.m+'/13',enU('l')&&'LEI '+e.l+'/6'].filter(Boolean).join(' | ');o.push('Dor à palpação '+lista(desc(true))+(q?' ('+q+')':'')+'.')}
  es.push(...a.l,...d.l,...x.l);return{ex:o.join(' '),es:es.join(' | '),fo:m.f.length?'':mmTxt().replace(/\.$/,'')+' (MMT8 '+m.t+'/'+m.mx+').',mp:m.n>0&&m.f.length>0}};
+// para a aba Exame físico: SLEDAI, ESSDAI e BVAS, sem data. BVAS 0 não se distingue de calculadora em branco. f = o que ficou de fora
+window.calcAtiv=()=>{const a=slCalc(),e=esCalc(),b=bvCalc();return{l:[a.ok&&'SLEDAI-2K '+a.t,e.t!=null&&'ESSDAI '+e.t,b.t&&'BVAS '+b.t+'/'+(b.pe?33:63)].filter(Boolean),f:e.t==null&&e.f.length<12?'ESSDAI incompleto: falta pontuar '+lista(e.f)+'.':''}};
 window.calcRel=()=>{const l=[arRel,dpRel,axRel,mmRel,slRel,esRel,clRel,roRel,cdRel,paRel,bsRel,enRel,fiRel,bvRel].map(f=>f()).filter(Boolean),cr={};for(const k of CO){const d=crUm(k);if(d)Object.assign(cr,d.cr)}return{l,cr}};
 for(const [p,f,m] of [['cd',cdRel,'Pontue ao menos uma área antes de levar.'],['pa',paRel,'Pontue ao menos uma região antes de levar.'],['en',enRel,'Marque ao menos uma êntese dolorosa antes de levar.'],['bv',bvRel,'Marque ao menos uma manifestação antes de levar.']]){const c=g(p+'Cp'),b=document.createElement('button'),a=document.createElement('p');b.type='button';b.id=p+'L2';b.className='pri';b.textContent='Levar para o relatório';c.classList.remove('pri');c.parentNode.insertBefore(b,c);a.className='gcm';a.setAttribute('role','status');c.closest('.cxres').after(a);b.onclick=()=>{const d=f();a.textContent=d?'':m;if(d)levar(d)}}
 g('cdCp').onclick=()=>{const [a,d]=cdCalc();copia('- '+adTx('CDASI',a+'/100',d+'/32',g('cdDt').value))};
