@@ -255,7 +255,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v293</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v294</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -2131,6 +2131,8 @@ function colaComp(t,html){if(!t||!t.trim())return;try{cpMarcas(html)}catch(e){}c
   if(lerOut()&&(n.trim()===meu||!/\n/.test(n.trim())&&!cpParse(n,{dflt:null})))document.execCommand('insertText',false,n);else colaComp(t,e.clipboardData.getData('text/html'))});
  $('outR').onclick=()=>{edSolta();refaz();edAbertos();o.focus()};
  $('bCola').onclick=async()=>{let t=null,h='';try{for(const i of await navigator.clipboard.read()){if(i.types.includes('text/html'))h=await(await i.getType('text/html')).text();if(i.types.includes('text/plain'))t=await(await i.getType('text/plain')).text()}}catch(e){}if(t==null)try{t=await navigator.clipboard.readText()}catch(e){}if(t==null){o.focus();toast('Use Ctrl + V (ou toque e segure) no campo')}else if(!t.trim())toast('Não há texto copiado');else colaComp(t,h)}}
+// exames vindos do prontuário colado nos impressos. false = já há laudos aqui; só junta se o usuário confirmar
+window.recebeExames=(t,junta)=>{if(!junta&&tem())return false;if(!STASH.some(x=>x.text===t))STASH.push({text:t,label:'Prontuário'});stashDraw();graph.sel=null;location.hash='#extrator';compact();graph(1);table(1);protCurva(1);if($('ptF').querySelector('.empty'))$('ptWrap').hidden=true;metCurva(1);if($('mcF').querySelector('.empty'))$('mcWrap').hidden=true;$('outT').scrollIntoView();return true};
 $('bCopyT').onclick=()=>copy(lastTSV);
 // ---------- Baixar gráficos (PNG) e tabela (Excel e PNG). Tudo é gerado no navegador ----------
 const bxDia=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())},
