@@ -230,7 +230,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
 
     <section class="card" id="mcWrap" hidden>
-      <div class="cardh"><h2 style="margin-right:auto">Curva de métricas</h2><button id="bxM">Baixar</button><button id="mcCp" class="pri">Copiar</button></div>
+      <div class="cardh"><h2 style="margin-right:auto">Curva de métricas</h2><button id="bxM">Baixar</button><button id="mcCp">Copiar</button><button class="pri" id="mcL">Levar para o relatório</button></div>
       <div style="padding:12px 14px"><div id="mcF"></div><pre id="mcT"></pre><p class="det" id="mcM" role="status"></p></div>
     </section>
 
@@ -254,7 +254,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v291</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v292</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -1970,16 +1970,22 @@ const metResp=(a,x,y)=>{const q=x-y,p=x>0?q/x*100:0,f=l=>{const c=l.find(([k])=>
   if(a==='BASDAI')return p>=50-e?'BASDAI 50 atingido':'BASDAI 50 não atingido';
   if(a==='PASI')return f([[100,'PASI 100'],[90,'PASI 90'],[75,'PASI 75'],[50,'PASI 50']])||'abaixo de PASI 50';
   if(a==='SLEDAI')return q>=4?'queda de 4 pontos ou mais':q>0?'queda menor que 4 pontos':'';if(a==='ESSDAI')return q>=3?'melhora clinicamente importante (queda de 3 ou mais)':q>0?'queda menor que 3 pontos':'';return ''};
+// séries com 2 ou mais datas escritas no texto, para o relatório; K = doenças das métricas encontradas, a mais frequente primeiro
+const METK=[[/^(CDAI|SDAI|DAS)/,['ar']],[/^(ASDAS|BASDAI|BASFI|BASMI)/,['ea']],[/^(DAPSA|PASI|BSA)/,['ap']],[/^(MASES|SPARCC|LEI)/,['ap','ea']],[/^(SLEDAI|CLASI|SLICC)/,['ls','nl','nr']],[/^ESS(DAI|PRI)/,['sj']],[/^CDASI/,['dm']],[/^MMT8/,['dm','mi','mm']],[/^BVAS/,['an']],[/^mRSS/,['es']]];
+function metRelSer(res){const S=new Map(),q={};for(const x of res){if(!x.met||x.pad||!x.date||isNaN(numOf(x.v)))continue;const k=keyOf(x.date,'y');if(!S.has(x.abbr))S.set(x.abbr,new Map());if(!S.get(x.abbr).has(k))S.get(x.abbr).set(k,x)}
+  const A=[...S.keys()].filter(a=>S.get(a).size>1).sort((a,b)=>(ORDER[a]??999)-(ORDER[b]??999));A.forEach(a=>{for(const k of (METK.find(([r])=>r.test(a))||[0,[]])[1])q[k]=(q[k]||0)+1});
+  return {t:A.map(a=>'- Evolução do '+a.replace(/^(CLASI|CDASI) /,'$1 de ')+': '+[...S.get(a)].sort((x,y)=>x[0]-y[0]).map(([,x])=>x.v+' ('+fmtY(x.date)+')').join(' > ')).join('\n'),K:Object.keys(q).sort((a,b)=>q[b]-q[a])}}
+window.metRelTx=()=>{const T=[...STASH.map(x=>x.text),$('inp').value].filter(t=>t.trim());return T.length?metRelSer(parseMany(T,{met:1,dif:'both',dflt:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res).t:''};
 function metCurva(quieto){const r=run(),w=$('mcWrap');if(!r){w.hidden=true;return}w.hidden=false;const S=new Map(),n1=v=>String(Math.round(v*100)/100).replace('.',',');
   for(const k of [...r.keys].sort((a,b)=>a-b)){const g=r.groups.get(k);for(const x of r.sortI([...g.items.values()]))if(x.met){const v=numOf(x.v);if(isNaN(v))continue;if(!S.has(x.abbr))S.set(x.abbr,[]);S.get(x.abbr).push({d:g.d,v,t:x.v,f:vrFlag(x),x})}}
   const A=r.sortI([...S.keys()].map(a=>({abbr:a}))).map(o=>o.abbr),M=A.filter(a=>S.get(a).length>1),U=A.filter(a=>S.get(a).length<2),gr=(a,p)=>{const c=metGrau(a,p.t);return c?' ('+c.t+')':''};
   $('mcF').innerHTML=M.length?M.map(a=>{const c=chart1(a,S.get(a),Math.max(260,Math.min(720,($('mcF').clientWidth||720)-22)),270,true,true);return `<figure class="chart"><h3>${escH(a)}<span>${c.ref}</span></h3>${c.svg}</figure>`}).join(''):'<span class="empty">'+(A.length?'Só há uma data por métrica; a curva precisa de pelo menos duas.':'Não encontrei métricas (CDAI, DAS28, SLEDAI, ASDAS…) no texto colado.')+'</span>';
   const L=A.map(a=>'- '+a+' '+S.get(a).map(p=>'('+fmtY(p.d)+'): '+p.t).join(' > ')),R=M.map(a=>{const P=S.get(a),x=P[0],y=P[P.length-1],d=y.v-x.v,ms=Math.round((Date.UTC(y.d.y,y.d.m-1,y.d.d||1)-Date.UTC(x.d.y,x.d.m-1,x.d.d||1))/2629800000),q=metResp(a,x.v,y.v);
     return '- '+a+': '+x.t+gr(a,x)+' para '+y.t+gr(a,y)+(ms?' em '+ms+(ms>1?' meses':' mês'):'')+', '+(d?(d<0?'queda':'aumento')+' de '+n1(Math.abs(d))+(x.v>0?' ('+Math.round(Math.abs(d)/x.v*100)+'%)':''):'sem variação')+(d<0&&q?'; '+q:'')+'.'});
-  $('mcT').textContent=L.join('\n')+(R.length?'\n\nDa primeira à última data:\n'+R.join('\n'):'');$('mcT').hidden=$('mcCp').hidden=!L.length;$('bxM').hidden=!M.length;
+  $('mcT').textContent=L.join('\n')+(R.length?'\n\nDa primeira à última data:\n'+R.join('\n'):'');$('mcT').hidden=$('mcCp').hidden=!L.length;$('bxM').hidden=!M.length;{const q=metRelSer(r.p.res);$('mcL').hidden=!q.t||!q.K.length}
   const sd=A.filter(a=>S.get(a).some(p=>p.x.pad)),m=[];if(M.length){m.push('Faixa verde: baixa atividade. A resposta compara só a primeira e a última data do texto: confira se a primeira é a de antes do tratamento.');if(U.length)m.push('Com uma só data, sem curva: '+U.join(', ')+'.')}if(sd.length)m.push('Há valor sem data no texto, que entrou na data padrão: '+sd.join(', ')+'.');$('mcM').textContent=m.join(' ');
   if(!quieto)w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-$('bMet').onclick=()=>{compact();metCurva()};$('mcCp').onclick=()=>copy($('mcT').textContent);
+$('bMet').onclick=()=>{compact();metCurva()};$('mcCp').onclick=()=>copy($('mcT').textContent);$('mcL').onclick=()=>{const r=run(),q=r&&metRelSer(r.p.res);if(q&&q.K.length)window.levarRel({K:q.K,mt:{mcv:q.t}})};
 window.protTx=()=>{const T=textosExtrator();if(!T.length)return'';const v=$('dflt').value.split('-');return protLin(protSer(parseMany(T,{dif:'both',dflt:v.length===3?{y:+v[0],m:+v[1],d:+v[2],h:null,mi:null}:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res)).join('\n')};
 $('bProt').onclick=protCurva;$('ptCp').onclick=()=>copy($('ptT').textContent);
 $('ptL').onclick=()=>window.levarRel({K:['nl','ls','an','rn'],ld:'ld_nl',mt:{pcv:$('ptT').textContent}});
