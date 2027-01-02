@@ -210,8 +210,9 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
 
     <section class="card" aria-live="polite">
-      <div class="cardh"><h2 id="outT">Resultado compactado</h2><button class="ghost" id="bCola" style="margin-left:auto" title="Cola aqui resultados já compactados; eles se juntam aos laudos que estiverem abertos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M12 10v7M9 14l3 3 3-3"/></svg>Colar</button><button class="pri" id="bCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar</button></div>
-      <pre id="out" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-multiline="true" aria-labelledby="outT"><span class="empty">O resultado compactado aparece aqui.<br>Você também pode colar aqui (Ctrl + V) resultados já compactados, para montar tabela e gráfico.</span></pre>
+      <div class="cardh"><h2><span id="outT">Resultado compactado</span> <span class="det">pode editar</span></h2><button class="ghost" id="bCola" style="margin-left:auto" title="Cola aqui resultados já compactados; eles se juntam aos laudos que estiverem abertos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M12 10v7M9 14l3 3 3-3"/></svg>Colar</button><button class="pri" id="bCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar</button></div>
+      <div id="outE" class="efe" style="margin-top:10px" hidden><span id="outEm" role="status"></span><button type="button" id="outR">Refazer com os laudos</button></div>
+      <pre id="out" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-labelledby="outT"><span class="empty">O resultado compactado aparece aqui.<br>Você também pode digitar ou colar aqui (Ctrl + V) resultados já compactados, para montar tabela e gráfico.</span></pre>
       <p class="note" id="metN" role="status" style="text-align:left;padding:8px 14px 0;margin:0" hidden></p>
       <div class="legend" id="legend" hidden><span class="lgG"><span class="hl hi">valor</span>acima do VR</span><span class="lgG"><span class="hl lo">valor</span>abaixo do VR</span><span class="lgG">O destaque usa a referência impressa no laudo. Em resultado colado, usa a de laudos já lidos neste navegador ou a usual de adulto (passe o mouse para ver qual). Confira os casos limítrofes.</span><span class="lgD"><span class="hl lo">T</span>osteopenia (−1,0 a −2,5)</span><span class="lgD"><span class="hl hi">T</span>osteoporose (≤ −2,5)</span><span class="lgD"><span class="hl hi">Z</span>baixa DMO para a idade (≤ −2,0)</span><span class="lgM"><span class="hl hi">métrica</span>atividade moderada ou alta, pelos cortes da aba Calculadoras (passe o mouse para ver o grau)</span><span class="lgB"><span class="hl hi">Δ</span>resposta positiva ao broncodilatador em adultos: aumento ≥ 12% e ≥ 200 mL do valor pré-BD, em VEF1 ou CVF (GINA 2026). Apoia o diagnóstico de asma; sozinha não confirma, e a ausência não exclui.</span></div>
     </section>
@@ -254,7 +255,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v292</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v293</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -1429,10 +1430,32 @@ const listHtml=CATS.map(c=>{const ab=c.s?c.s.split(';').map(p=>p.split(':')[0]):
   return `<p><b><span class="cap"><i style="background:${c.c}"></i></span>${c.k}</b>${ab.join(', ')}</p>`}).join('');
 $('list').innerHTML=listHtml;
 
-const VAZIO='<span class="empty">O resultado compactado aparece aqui.<br>Você também pode colar aqui (Ctrl + V) resultados já compactados, para montar tabela e gráfico.</span>';let last=null,lastTSV='';const STASH=[];
+const VAZIO='<span class="empty">O resultado compactado aparece aqui.<br>Você também pode digitar ou colar aqui (Ctrl + V) resultados já compactados, para montar tabela e gráfico.</span>';let last=null,lastTSV='';const STASH=[];
+/* Edição do resultado. OED = texto editado à mão (null = sem edição): enquanto existe, é ele que vai para tabela, gráficos, curvas e relatórios, no lugar dos laudos.
+   ED.base/ED.inp = laudos que já estavam aqui ao editar (só o que chegou depois se soma); ED.o = resultados de antes, para devolver referência e unidade ao que não mudou */
+let OED=null;const ED={base:[],inp:'',o:new Map(),ger:null,sujo:false,t:0};
+const laudos=()=>[...STASH.map(x=>x.text),$('inp').value].filter(t=>t.trim()),tem=()=>OED!=null||laudos().length>0;
+window.textosLaudo=laudos;
+function novos(){const o={n:[],fora:false,troca:false},S=STASH.map(x=>x.text),L=laudos(),b=ED.inp.trimEnd();let inpOk=!b||S.includes(ED.inp);
+  for(const t of L){if(ED.base.includes(t)){if(t===ED.inp)inpOk=true;continue}
+    if(b&&!inpOk&&t.startsWith(b)&&/^\s*\n/.test(t.slice(b.length))){inpOk=true;o.n.push(t.slice(b.length));continue}
+    if(b&&!inpOk&&t===$('inp').value){const l=b.split('\n').map(x=>x.trim()).filter(Boolean),q=new Set(t.split('\n').map(x=>x.trim()));if(l.filter(x=>q.has(x)).length<l.length/2)o.troca=true;else o.fora=true;continue}
+    o.n.push(t)}
+  if(!inpOk||ED.base.some(t=>t!==ED.inp&&!S.includes(t)))o.fora=true;o.n=o.n.filter(t=>t.trim());return o}
+function edSolta(){OED=null;ED.base=[];ED.inp='';ED.o.clear();ED.sujo=false;clearTimeout(ED.t);$('outE').hidden=true}
+// laudos em uso. Trocar o laudo inteiro por outro descarta a edição, para não misturar pacientes
+function fontes(){if(OED==null)return laudos();const q=novos();if(q.troca){edSolta();toast('Laudo trocado: a edição anterior foi descartada');return laudos()}return [OED,...q.n].filter(t=>t.trim())}
+function edBar(){const e=OED!=null;$('outE').hidden=!e;if(!e)return;const m=novos().fora?'Os laudos mudaram depois da edição, e a mudança não entrou aqui. Edite à mão ou refaça.':'Texto editado à mão: é ele que vai para tabela, gráficos, curvas e relatórios.';if($('outEm').textContent!==m)$('outEm').textContent=m;$('outR').hidden=!laudos().length}
+const edD=d=>d?d.y+'-'+d.m+'-'+d.d:'',edV=x=>String(x.v).replace(/^TXT:/,'').trim();
+function edGuarda(){if(!last)return;for(const x of last.p.res){const d=edD(x.date)+'|'+x.abbr;for(const k of [d+'|'+edV(x),d])if(!ED.o.has(k))ED.o.set(k,x)}}
+function edVolta(x){if(!x.ed||!x.cp)return x;const d=edD(x.date)+'|'+x.abbr,o=ED.o.get(d+'|'+edV(x));if(o)return {...o,ed:1};const a=ED.o.get(d);if(!a)return x;
+  const y={...x};if(a.src||a.srcU)y.srcU=a.src||a.srcU;if(!x.vr){if(a.cp&&a.vr)y.vr=a.vr;else if(!a.cp){const u=vrUn(a);if(u&&!u.pct)y.vr=u.b.map(v=>isFinite(v)?v:undefined)}if(y.vr)y.vrL='do laudo original'}return y}
+// o que foi escrito à mão e não é exame: volta no fim quando o texto é reorganizado, para nada se perder
+function edSobra(){if(!OED)return [];const M=metPre(OED,{}),t=M?M.rest:OED,C=cpParse(t,{dflt:null}),r=(C?C.rest:t).split('\n').filter(l=>{if(!l.trim()||/^\s*#\s*Autoanticorpos/i.test(l))return false;try{return !parse(l,{met:1,dif:'both',dflt:null}).res.length}catch(e){return true}});
+  return [...new Set([...r,...(C?C.unk:[]),...(M?M.unk:[])].map(l=>l.trim()))]}
 // usado pelos impressos (iframe da mesma página) para preencher os pedidos com os laudos daqui
-window.textosExtrator=()=>[...STASH.map(x=>x.text),$('inp').value].filter(t=>t.trim()).map(t=>{try{return evCompacto(t)}catch(e){return t}});
-function parseMany(texts,opt){if(texts.length===1)return parse(texts[0],opt);const ps=texts.map(t=>parse(t,opt));const jt=k=>{const a=ps.map(p=>p[k]).filter(Boolean);return a.length?{text:[...new Set(a.flatMap(x=>x.text.split('\n')))].join('\n'),lines:[]}:null};
+window.textosExtrator=()=>fontes().map(t=>{try{return evCompacto(t)}catch(e){return t}});
+function parseMany(texts,opt){const ps=texts.map(t=>parse(t,opt));if(opt&&opt.ed)for(const x of ps[0].res)x.ed=1;if(ps.length===1)return ps[0];const jt=k=>{const a=ps.map(p=>p[k]).filter(Boolean);return a.length?{text:[...new Set(a.flatMap(x=>x.text.split('\n')))].join('\n'),lines:[]}:null};
   const pf=ps.flatMap(p=>p.pfp||[]).filter((x,i,l)=>l.findIndex(y=>y.text===x.text)===i);return {res:ps.flatMap(p=>p.res),unk:ps.flatMap(p=>p.unk||[]),lab:[...new Set(ps.map(p=>p.lab).filter(Boolean))].join(', ')||null,pfp:pf.length?pf:null,eco:jt('eco'),cat:jt('cat'),liq:jt('liq'),dmo:jt('dmo')}}
 function stashLabel(t){const n=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();let ds='';
   try{const p=parse(t,{met:1,dif:val('dif'),dflt:null});const c=new Map();for(const r of p.res)if(r.date){const k=String(r.date.d).padStart(2,'0')+'/'+String(r.date.m).padStart(2,'0')+'/'+r.date.y;c.set(k,(c.get(k)||0)+1)}
@@ -1440,19 +1463,20 @@ function stashLabel(t){const n=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   const k=metPre(t,{})?'Prontuário':cpParse(t,{})?(cpParse(t,{}).ev?'Prontuário':'Compactado'):/ECOCARDIO|ECODOPPLER/.test(n)?'Eco':/CATETERISMO/.test(n)?'Cate':/SPIROMETRY|ESPIROMETRIA|PROVA PULMONAR/.test(n)?'PFP':'Laudo';return k+(ds?' '+mesTela(ds):'')}
 function stashDraw(){const el=$('stash');if(!STASH.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML='<span class="sl">Guardados:</span>'+STASH.map((x,i)=>'<span class="sc">'+x.label.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<button data-i="'+i+'" title="Remover este laudo" aria-label="Remover">×</button></span>').join('');
-  for(const b of el.querySelectorAll('button'))b.onclick=()=>{STASH.splice(+b.dataset.i,1);stashDraw();if(STASH.length||$('inp').value.trim())compact();else $('bClr').onclick()}}
+  for(const b of el.querySelectorAll('button'))b.onclick=()=>{STASH.splice(+b.dataset.i,1);stashDraw();if(tem()&&!(OED!=null&&!laudos().length)){refaz();}else $('bClr').onclick()}}
 // PCR em mg/L: converte o que o laudo traz em mg/dL e escreve a unidade; sem unidade reconhecida, fica como está, com (?). O destaque e a faixa vêm da referência original
 function pcrMgL(x){if(!/^PCR(us)?$/.test(x.abbr)||x.pcrK)return;if(x.cp){const c=/^([<>≤≥]?)(\d+)(?:[.,](\d+))?\s*mg\/dL$/i.exec(x.v);if(c)x.v=c[1]+(+(c[2]+'.'+(c[3]||0))*10).toFixed(Math.max(0,(c[3]||'').length-1)).replace('.',',')+' mg/L';return}const v=String(x.v).replace(/^TXT:/,'').trim(),m=/^([<>≤≥]?\s*)(\d+(?:[.,]\d+)?)$/.exec(v);if(!m)return;const s=(String(x.src||'')+' '+(x.ctx||[]).join(' ')).toUpperCase(),a=RegExp('(?<![\\d.,])'+m[2].replace(/[.,]/,'[.,]')+'\\s*MG\\s*/\\s*(DL|L)\\b').exec(s),i=s.search(/PCR|PROTEINA C|C.? ?REATIVA/),b=a||/MG\s*\/\s*(DL|L)\b/.exec(s.slice(Math.max(0,i),Math.max(0,i)+200)),u=b&&b[1];
   x.fl=vrFlag(x);const f=vrFit(x),k=u==='DL'?10:1;x.ff=f&&f.map(o=>({r:{...o.r,lo:o.r.lo*k,hi:o.r.hi*k},v:o.v*k}));x.pcrK=k;
   if(!u){x.v=v+' (?)';return}const d=(m[2].split(/[.,]/)[1]||'').length;x.v=m[1]+(k===10?(parseFloat(m[2].replace(',','.'))*10).toFixed(Math.max(0,d-1)).replace('.',','):m[2])+' mg/L'}
 function run(){
-  const cur=$('inp').value;const texts=STASH.map(x=>x.text).concat(cur.trim()?[cur]:[]);if(!texts.length){$('out').innerHTML='<span class="empty">Cole o texto de um laudo primeiro.</span>';return null}
+  const texts=fontes();edBar();if(!texts.length){if(OED!=null){$('det').textContent='';$('unkWrap').style.display='none';return null}$('out').innerHTML='<span class="empty">Cole o texto de um laudo primeiro.</span>';return null}
   const dv=$('dflt').value.split('-');const dflt=dv.length===3?{y:+dv[0],m:+dv[1],d:+dv[2],h:null,mi:null}:null;
-  const dmoEx=[...document.querySelectorAll('input[name=dmoEx]:checked')].map(e=>+e.value);const p=parseMany(texts,{met:1,dif:val('dif'),dflt,dmoEx,dmoSc:val('dmoSc'),dmoDev:($('dmoDev')||{}).value||'',dmoDt:($('dmoDt')||{}).value||''});
+  const dmoEx=[...document.querySelectorAll('input[name=dmoEx]:checked')].map(e=>+e.value);const p=parseMany(texts,{ed:OED!=null,met:1,dif:val('dif'),dflt,dmoEx,dmoSc:val('dmoSc'),dmoDev:($('dmoDev')||{}).value||'',dmoDt:($('dmoDt')||{}).value||''});
   try{const jt=texts.join(' ');const isD=/T-?\s?score/i.test(jt)&&/Z-?\s?score|BMD/i.test(jt);const sp=isD&&/Lumbar Spine|L1-L4|LUMBAR|SPINE/i.test(jt);$('dmoExW').hidden=!isD;{const dl=(p.dmo&&p.dmo.text||'').split('\n').filter(Boolean);const miss=isD&&dl.some(l=>!/\(\d{2}\/\d{2}\/\d{4}\)/.test(l));const di=$('dmoDt');di.style.borderColor=miss?'#d33':'';di.style.boxShadow=miss?'0 0 0 2px rgba(221,51,51,.25)':'';di.title=miss?'Data não encontrada no laudo – preencha aqui':'Data da densitometria, usada quando o laudo/imagem não traz a data'}for(const el of document.querySelectorAll('#dmoExW input[name=dmoEx]'))el.closest('label').style.display=sp?'':'none';const rem=[1,2,3,4].filter(v=>!dmoEx.includes(v));$('dmoExInfo').textContent=dmoEx.length?(rem.length>=2?'→ usando '+rem.map(v=>'L'+v).join(', '):'→ mínimo 2 vértebras; usando L1 - L4'):''}catch(e){}
+  if(OED!=null)p.res=p.res.map(edVolta);
   // resultado colado já compactado: se o laudo do mesmo dia também está aqui, vale o laudo, que traz a referência
   {const dk=x=>x.date?x.date.y+'-'+x.date.m+'-'+x.date.d+'|'+x.abbr:'|'+x.abbr,L=new Map();for(const x of p.res)if(!x.cp){if(!L.has(dk(x)))L.set(dk(x),[]);L.get(dk(x)).push(x)}
-   const t=x=>x.date&&x.date.h!=null?x.date.h*60+x.date.mi:null;p.res=p.res.filter(x=>!x.cp||!(L.get(dk(x))||[]).some(o=>t(o)==null||t(x)==null||t(o)===t(x)))}
+   const t=x=>x.date&&x.date.h!=null?x.date.h*60+x.date.mi:null;p.res=p.res.filter(x=>!x.cp||x.ed||!(L.get(dk(x))||[]).some(o=>t(o)==null||t(x)==null||t(o)===t(x)))}
   dvAplica(p);for(const x of p.res)if(x.met){const m=metDef(x.abbr),c=metGrau(x.abbr,x.v);x.fl=c&&c.alto?'hi':null;x.ff=m&&m[5]!=null?[{r:{lo:-Infinity,hi:m[5]},v:numOf(x.v)}]:null;x.faixa=m&&m[6]||''}
   {const q=p.res.filter(x=>x.met&&x.pad);$('metN').hidden=!q.length;if(q.length)$('metN').textContent='Sem data no texto: '+q.map(x=>x.abbr+' '+x.v).join(', ')+'. Usei a data padrão ('+fmtY(q[0].date)+'). Para mudar, abra Opções ou escreva a data junto da métrica (dd/mm/aaaa ou mês/ano, como Nov/2026).'}
   if(val('pcrU')==='mgl')p.res.forEach(pcrMgL);cpDestaca(p.res);
@@ -1467,7 +1491,8 @@ function run(){
   const u=p.unk.slice(0,80);$('unkWrap').style.display=u.length?'':'none';$('unkT').textContent=`Linhas que ficaram fora do resultado (${u.length})`;$('unk').textContent=mesTela(u.join('\n'));
   last={p,groups,keys,f,sortI};return last;
 }
-function show(txt,title,html){txt=mesTela(txt);if(html)html=mesTela(html);$('outT').textContent=title;const o=$('out');$('legend').hidden=!(html&&/class="hl /.test(html));{const hd=!!html&&/class="hl (hi|lo) dmo"/.test(html),hb=!!html&&/class="hl hi bd/.test(html);for(const e of document.querySelectorAll('#legend .lgM'))e.hidden=!(html&&/class="hl hi me/.test(html));for(const e of document.querySelectorAll('#legend .lgB'))e.hidden=!hb;const hg=!!html&&/class="hl (hi|lo)"/.test(html);for(const e of document.querySelectorAll('#legend .lgD'))e.hidden=!hd;for(const e of document.querySelectorAll('#legend .lgG'))e.hidden=!hg}if(!txt){o.innerHTML='<span class="empty">Nenhum exame reconhecido. Veja as linhas não reconhecidas abaixo.</span>';return}if(html)o.innerHTML=html;else o.textContent=txt}
+function legPinta(html){$('legend').hidden=!(html&&/class="hl /.test(html));{const hd=!!html&&/class="hl (hi|lo) dmo"/.test(html),hb=!!html&&/class="hl hi bd/.test(html);for(const e of document.querySelectorAll('#legend .lgM'))e.hidden=!(html&&/class="hl hi me/.test(html));for(const e of document.querySelectorAll('#legend .lgB'))e.hidden=!hb;const hg=!!html&&/class="hl (hi|lo)"/.test(html);for(const e of document.querySelectorAll('#legend .lgD'))e.hidden=!hd;for(const e of document.querySelectorAll('#legend .lgG'))e.hidden=!hg}}
+function show(txt,title,html){txt=mesTela(txt);if(html)html=mesTela(html);$('outT').textContent=title;const o=$('out');legPinta(html);if(!txt){o.innerHTML='<span class="empty">Nenhum exame reconhecido. Veja as linhas não reconhecidas abaixo.</span>';return}if(html)o.innerHTML=html;else o.textContent=txt;ED.sujo=false;if(OED==null)ED.ger=lerOut()}
 const AUTO={FAN:'FAN',AntiDNA:'Anti-dsDNA',AntiSm:'Anti-Sm',AntiRNP:'Anti-RNP',AntiRNPSm:'Anti-RNP/Sm',AntiRo:'Anti-Ro',AntiLa:'Anti-La',AL:'Anticoagulante lúpico','aCL.IgM':'IgM anticardiolipina','aCL.IgG':'IgG anticardiolipina','aB2GP1.IgM':'IgM anti-β2GP1','aB2GP1.IgG':'IgG anti-β2GP1',AntiScl70:'Anti-Scl 70',AntiJo1:'Anti-Jo-1',ACA:'Anticentrômero',ANCA:'ANCA',MPO:'Anti-MPO',PR3:'Anti-PR3','tTG.IgA':'IgA anti-transglutaminase tecidual',AntiCCP:'Anti-CCP',FR:'Fator reumatoide'};
 const AORD=Object.keys(AUTO);
 function aClass(x){const v=String(x.v).trim();
@@ -1699,7 +1724,8 @@ function cpParse(text,opt){text=mesAno(text);if(!/\(\s*(\d{1,2}\/\d{1,2}|s\/d)[^
   for(const k in tx)O[k]=tx[k].length?{text:tx[k].join('\n'),res:k==='dmo'?dres:k==='liq'?lres:[]}:null;
   O.rest=rest.filter(l=>!/^\s*#\s*Autoanticorpos/i.test(l)).join('\n');return O}
 const fmtY=d=>d&&!d.d?MESN[d.m-1]+'/'+d.y:d?pad(d.d)+'/'+pad(d.m)+'/'+d.y:'s/d';
-function compact(){const r=run();if(!r)return;
+function compact(){if(OED==='')edSolta();const r=run();if(!r)return;const c=compTx(r);show(c.t,'Resultado compactado',c.h)}
+function compTx(r){
   const ls=[],al=[],sl=[],hm=new Map();for(const k of r.keys){const g=r.groups.get(k);const all=r.sortI([...g.items.values()]);const isS=x=>!(x.abbr in AUTO)&&x.cat==='Sorologias e infecção';const labs=all.filter(x=>!(x.abbr in AUTO)&&!isS(x)&&x.cat!=='Função pulmonar'&&x.cat!=='Cateterismo'&&x.cat!=='Líquor'&&x.cat!=='Densitometria'&&x.cat!=='Métricas'&&!['U.Prot','U.Cr','VPM'].includes(x.abbr)),au=all.filter(x=>x.abbr in AUTO),se=all.filter(x=>isS(x)&&x.abbr!=='IGRA'&&x.abbr!=='PPD'),ig=all.filter(x=>x.abbr==='IGRA'),pp=all.filter(x=>x.abbr==='PPD');
     if(labs.length){const tk=labs.map(tok);const pre='- ('+fmt(g.d,g.split?'h':r.f)+'): ';ls.push(pre+tk.map(t=>t.t).join(' | '));hm.set(ls.length-1,escH(pre)+tk.map(t=>t.h).join(' | '))}if(se.length)sl.push('- Sorologias ('+fmtY(g.d)+'): '+seroLine(se).join(' | ')+'.');if(ig.length)sl.push('- IGRA ('+fmtY(g.d)+'): '+seroLine(ig)[0].replace(/^IGRA \(QuantiFERON\)\s*/,'').replace(/^./,c=>c.toUpperCase())+'.');if(pp.length)sl.push('- PPD ('+fmtY(g.d)+'): '+String(pp[0].v).replace(/^TXT:/,''));if(au.length)al.push('- ('+fmtY(g.d)+'): '+autoLine(au).join(' | ')+'.')}
   {const ml=[];for(const k of r.keys){const g=r.groups.get(k),M=r.sortI([...g.items.values()].filter(x=>x.cat==='Métricas'));if(M.length)ml.push(['- ('+fmtY(g.d)+'): ',M])}
@@ -1707,10 +1733,23 @@ function compact(){const r=run();if(!r)return;
   if(sl.length){if(ls.length)ls.push('');ls.push(...sl)}
   if(al.length){if(ls.length)ls.push('');ls.push('# Autoanticorpos:',...al)}
   if(r.p.pfp){if(ls.length)ls.push('');const pk=d=>d?d.y*1e4+d.m*100+d.d:0;const asc=val('ord')==='asc';ls.push(...[...r.p.pfp].sort((a,b)=>asc?pk(a.date)-pk(b.date):pk(b.date)-pk(a.date)).map(p=>p.text))}if(r.p.eco){if(ls.length)ls.push('');ls.push(r.p.eco.text)}if(r.p.dmo){if(ls.length)ls.push('');const pk=l=>{const m=/\((\d{2})\/(\d{2})\/(\d{4})/.exec(l);return m?+(m[3]+m[2]+m[1]):0};const asc=val('ord')==='asc';ls.push(r.p.dmo.text.split('\n').sort((a,b)=>asc?pk(a)-pk(b):pk(b)-pk(a)).join('\n'))}if(r.p.liq){if(ls.length)ls.push('');ls.push(r.p.liq.text)}if(r.p.cat){if(ls.length)ls.push('');const pk=l=>{const m=/\((\d{2})\/(\d{2})\/(\d{4})/.exec(l);return m?+(m[3]+m[2]+m[1]):0};const asc=val('ord')==='asc';ls.push(r.p.cat.text.split('\n').map((l,i)=>[l,i]).sort((a,b)=>(asc?pk(a[0])-pk(b[0]):pk(b[0])-pk(a[0]))||a[1]-b[1]).map(x=>x[0]).join('\n'))}
-  show(ls.join('\n'),'Resultado compactado',(hlLine.auto=false,ls.map((l,i)=>hm.has(i)?hm.get(i):String(l).split('\n').map(hlLine).join('\n')).join('\n')))}
-function categ(){const r=run();if(!r)return;
+  {const x=edSobra();if(x.length){if(ls.length)ls.push('');ls.push(...x)}}
+  return {t:ls.join('\n'),h:(hlLine.auto=false,ls.map((l,i)=>hm.has(i)?hm.get(i):String(l).split('\n').map(hlLine).join('\n')).join('\n'))}}
+function categ(){if(OED==='')edSolta();const r=run();if(!r)return;
   show(r.keys.map(k=>{const g=r.groups.get(k);const by=new Map();for(const x of r.sortI([...g.items.values()])){if(!by.has(x.cat))by.set(x.cat,[]);by.get(x.cat).push(x.abbr+' '+String(x.v).replace(/^TXT:/,''))}
-    return '- ('+fmt(g.d,r.f)+'):\n'+[...CATS,{k:'Métricas'}].filter(c=>by.has(c.k)).map(c=>'  '+c.k+': '+by.get(c.k).join(' | ')).join('\n')}).concat(r.p.pfp?r.p.pfp.map(p=>p.text):[]).concat(r.p.eco?[r.p.eco.text]:[]).concat(r.p.cat?[r.p.cat.text]:[]).join('\n\n'),'Exames por categoria')}
+    return '- ('+fmt(g.d,r.f)+'):\n'+[...CATS,{k:'Métricas'}].filter(c=>by.has(c.k)).map(c=>'  '+c.k+': '+by.get(c.k).join(' | ')).join('\n')}).concat(r.p.pfp?r.p.pfp.map(p=>p.text):[]).concat(r.p.eco?[r.p.eco.text]:[]).concat(r.p.cat?[r.p.cat.text]:[]).concat(OED!=null?[r.p.dmo&&r.p.dmo.text,r.p.liq&&r.p.liq.text,edSobra().join('\n')].filter(Boolean):[]).join('\n\n'),'Exames por categoria')}
+// refaz a saída no modo em uso (compactado ou por categoria)
+const refaz=()=>($('outT').textContent==='Exames por categoria'?categ:compact)();
+// tabela, gráficos e curvas que estiverem abertos acompanham a edição, sem rolar a tela
+function edAbertos(){if(!run()){$('tabWrap').style.display='none';$('graphWrap').hidden=$('ptWrap').hidden=$('mcWrap').hidden=true;return}clearTimeout(DV.t);
+  if($('tabWrap').style.display!=='none')table(1);if(!$('graphWrap').hidden)graph(1);if(!$('ptWrap').hidden)protCurva(1);if(!$('mcWrap').hidden)metCurva(1);clearTimeout(DV.t)}
+function lerOut(){let t='';const f=n=>{for(const c of n.childNodes)if(c.nodeType===3)t+=c.data;else if(c.nodeName==='BR')t+='\n';else if(c.nodeType===1){if(/^(DIV|P)$/.test(c.nodeName)&&t&&!t.endsWith('\n'))t+='\n';f(c)}};f($('out'));return t.replace(/\r/g,'').replace(/\u00a0/g,' ').trimEnd()}
+// repõe as cores no texto editado, sem mudar o que foi escrito
+function edCores(){if(OED==null||!ED.sujo)return;ED.sujo=false;const r=run();clearTimeout(DV.t);const nk=t=>t.replace(/\s+/g,'').replace(/\./g,','),dt=l=>{const m=/\(([^()]*)\)\s*:/.exec(l);return m?m[1].trim().toLowerCase().replace(/\/(?:19|20)(\d\d)(?!\d)/,'/$1'):''};
+  if(!r||$('outT').textContent==='Exames por categoria'){$('out').textContent=OED;legPinta('');return}
+  const M=new Map(),D=document.createElement('div');for(const l of mesTela(compTx(r).h).split('\n')){D.innerHTML=l;const d=dt(D.textContent);for(const e of D.querySelectorAll('span'))M.set(d+'|'+nk(e.textContent),e)}
+  const um=(d,t)=>{const a=/^\s*/.exec(t)[0],b=t.slice(a.length).trimEnd(),z=t.slice(a.length+b.length);for(const c of [b,b.replace(/\.$/,''),b.replace(/\s\(\d+,\d+\)\.?$/,'')]){const e=c&&M.get(d+'|'+nk(c));if(e){const y=e.cloneNode();y.textContent=c;return a+y.outerHTML+escH(b.slice(c.length))+z}}return escH(t)};
+  const h=OED.split('\n').map(l=>{const m=/^(.*?\([^()]*\)\s*:\s*)(.*)$/.exec(l);return m?escH(m[1])+m[2].split('|').map(t=>um(dt(m[1]),t)).join('|'):escH(l)}).join('\n');$('out').innerHTML=h;legPinta(h)}
 const HLD={me:['hi me','Atividade moderada ou alta, pelos cortes da aba Calculadoras'],bd:['hi bd','Resposta positiva ao broncodilatador (adultos): aumento ≥ 12% e ≥ 200 mL do valor pré-BD (ERS/ATS 2005, mantido pela GINA 2026)'],dP:['lo','Osteopenia (T-score entre -1,0 e -2,5)'],dO:['hi','Osteoporose (T-score ≤ -2,5)'],dZ:['hi','Baixa densidade mineral óssea para a idade (Z-score ≤ -2,0)']};
 const hlSpan=(t,f)=>f?(HLD[f]?`<span class="hl ${HLD[f][0]} dmo" title="${HLD[f][1]}">${escH(t)}</span>`:`<span class="hl ${f}" title="${f==='hi'?'Acima do valor de referência / alterado':'Abaixo do valor de referência'}">${escH(t)}</span>`):escH(t);
 const metSpan=x=>{const c=metGrau(x.abbr,x.v),t=escH(x.abbr+' '+x.v);return c&&c.alto?`<span class="hl hi me dmo" title="${escH(c.t)}">${t}</span>`:t};
@@ -1783,7 +1822,7 @@ $('dvD').addEventListener('close',()=>{for(const k of DV.lista)DV.nao.add(k);cle
 function mvsTopo(r,ab){const S=ab.filter(a=>/ BMD$/.test(a)&&mvsDe(a,'')&&bmdVar(r,a).length);if(!S.length)return [];
   const G=r.keys.map(k=>r.groups.get(k).items).filter(I=>S.some(a=>I.get(a))),A=[...new Set(G.map(I=>I.get('Aparelho')?String(I.get('Aparelho').v).trim():''))],n1=x=>x.toFixed(1).replace('.',',');
   return A.map(ap=>{const M=S.map(a=>[a.replace(/ BMD$/,''),mvsDe(a,ap)]),all=M.every(x=>/^limite/.test(x[1].src));return {ap:(ap||'aparelho não informado')+(all?' – limite da ISCD':''),v:M.map(([n,m])=>n+' '+n1(m.v)+'%'+(!all&&/^limite/.test(m.src)?' (ISCD)':'')).join(' | ')}})}
-function table(){const r=run();if(!r)return;compact();
+function table(q){if(OED==null||OED==='')compact();const r=run();if(!r)return;
   const rows=new Map();for(const k of r.keys)for(const x of r.groups.get(k).items.values())if(!rows.has(x.abbr))rows.set(x.abbr,x.cat);
   const ab=r.sortI([...rows.keys()].map(a=>({abbr:a}))).map(o=>o.abbr);
   const heads=r.keys.map(k=>fmt(r.groups.get(k).d,r.f));
@@ -1793,7 +1832,7 @@ function table(){const r=run();if(!r)return;compact();
     const xs=r.keys.map(k=>r.groups.get(k).items.get(a)),vs=xs.map(x=>x?String(x.v).replace(/^TXT:/,''):'');
     h+=`<tr><td>${escH(a)}</td>`+vs.map((v,i)=>{if(c==='Densitometria'&&a==='Aparelho'&&v){let p='';for(let j=i-1;j>=0;j--)if(vs[j]){p=vs[j];break}if(p&&p!==v)return `<td class="hi" title="Aparelho diferente do exame anterior: valores de BMD não são comparáveis">≠ ${escH(v)}</td>`}if(c==='Métricas'&&v){const q=metGrau(a,v),t=[q&&q.t,xs[i].tit&&'data do título da evolução',xs[i].pad&&'sem data no texto: usei a data padrão'].filter(Boolean).join(' · ');return `<td${q&&q.alto?' class="hi me"':''}${t?` title="${escH(t)}"`:''}>${escH(v)}</td>`}const f=xs[i]&&(c==='Função pulmonar'?hlTok('pfp',a+' '+v):c==='Densitometria'?(/ T$/.test(a)?hlTok('dmo','X '+v):/ Z$/.test(a)?hlTok('dmo','Z '+v):''):c==='Líquor'?hlTok('liq',a.replace(/^LCR\./,'').replace(/^Cél/,'Cél').replace(/^Prot/,'Prot').replace(/^Glic/,'Glic')+' '+v):c==='Cateterismo'?(/^PAP s\/d/.test(a)?'':hlTok('cat',/^PAPm/.test(a)?'PAP 0/0 (média '+v+')':a.replace(/ \(.*$/,'')+' '+v)):vrFlag(xs[i]));return HLD[f]?`<td class="${HLD[f][0]}" title="${HLD[f][1]}">${escH(v)}</td>`:`<td${f?` class="${f}"`:''}>${escH(v)}</td>`}).join('')+'</tr>';tsv.push([a,...vs].join('\t'));if(c==='Densitometria'&&/ BMD$/.test(a)||c==='Função pulmonar'&&/^CVF\b/.test(a))for(const [n,cs] of bmdVar(r,a)){h+=`<tr class="dbmd"><td>${escH(n)}</td>`+cs.map(x=>x?`<td${x.dif?' class="hi" title="Aparelhos diferentes: os valores de BMD não são comparáveis"':(x.sig?' class="mvs"':'')+(x.tt?` title="${escH(x.tt)}"`:'')}>${escH(x.t)}</td>`:'<td></td>').join('')+'</tr>';tsv.push([n,...cs.map(x=>x?x.t:'')].join('\t'))}}
   $('tab').innerHTML=h+'</tbody>';lastTSV=tsv.join('\n');$('mvsN').hidden=!/class="mvsT"/.test(h);$('tabWrap').style.display=ab.length?'':'none';
-  if(ab.length)$('tabWrap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+  if(ab.length&&q!==1)$('tabWrap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1400)}
 async function copyRich(txt,html){if(!txt)return;try{if(!window.ClipboardItem||!navigator.clipboard.write)throw 0;await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([txt],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);toast('Copiado (alterados em negrito)')}catch(e){const d=document.createElement('div');d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px;top:0;white-space:normal';d.innerHTML=html;document.body.appendChild(d);const r=document.createRange();r.selectNodeContents(d);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}sel.removeAllRanges();d.remove();if(ok)toast('Copiado (alterados em negrito)');else copy(txt)}}
 async function copy(txt){if(!txt)return;try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Copiado':'Selecione e copie manualmente')}}
@@ -1893,7 +1932,7 @@ function cpDestaca(res){const M=vrMem(),A={};let novo=false;const ok=a=>!(a in A
   for(const x of res)if(x.cp&&x.vr&&ok(x.abbr)&&!A[x.abbr])A[x.abbr]=vrN(x.vr);
   if(novo)try{localStorage.setItem('ext-vr',JSON.stringify(M))}catch(e){}
   for(const x of res){if(!x.cp||x.src||!ok(x.abbr)||/^(Sorologias e infecção|Função pulmonar|Cateterismo|Líquor|Densitometria)$/.test(x.cat))continue;const a=x.abbr,t=String(x.v).replace(/^TXT:/,'').trim(),cf=FLG.get(fgK(x));x.fl=cf==='n'?null:cf||null;
-    if(/\/campo$/.test(t))continue;const o=x.vr?'do próprio texto':A[a]?'de laudo aberto':M[a]?'de laudos já lidos neste navegador':'usual de adulto',b=x.vr?vrN(x.vr):A[a]||(M[a]?vrN(M[a]):VRU[a]&&vrN(VRU[a]));if(!b||/\(\?\)/.test(t)||DIFF.has(a)&&/^\S*%$/.test(t))continue;
+    if(/\/campo$/.test(t))continue;const o=x.vr?x.vrL||'do próprio texto':A[a]?'de laudo aberto':M[a]?'de laudos já lidos neste navegador':'usual de adulto',b=x.vr?vrN(x.vr):A[a]||(M[a]?vrN(M[a]):VRU[a]&&vrN(VRU[a]));if(!b||/\(\?\)/.test(t)||DIFF.has(a)&&/^\S*%$/.test(t))continue;
     const s=(/^[<>≤≥]/.exec(t)||[''])[0];let v=numOf(t.replace(/^[<>≤≥]\s*/,'')),k=1;if(isNaN(v))continue;
     if(a==='Leuco'&&v<100&&v>0||a==='Plaq'&&v<1000&&v>0||DIFF.has(a)&&v<100&&/^\d+,\d/.test(t))k=.001;else if(a==='P/C'&&v>30||a==='Prot24h'&&v>50)k=1000;
     const lo=b[0]*k,hi=b[1]*k;x.ff=[{r:{lo,hi},v}];x.vrO=o;
@@ -1906,7 +1945,7 @@ const tok=x=>{const t=x.abbr+' '+String(x.v).replace(/^TXT:/,''),f=vrFlag(x);ret
 function pontos(x){const vs=String(x.v).replace(/^TXT:/,'').trim(),o=[];if(!(x.abbr in AUTO)&&x.cat!=='Sorologias e infecção'){const v=numOf(vs.replace(/^[<>\u2264\u2265]\s*/,''));return isNaN(v)?o:[[x.abbr,v,vs]]}
   const m=/(?:^|[^\d])1\/(\d+)/.exec(vs);if(m)o.push([x.abbr+' (título)',+m[1],'1/'+m[1]]);if(x.abbr==='FAN'||x.abbr==='ANCA')return o;
   const q=/^(?:(?:NR|R|Neg|Pos|Indet|ND|Det)\s+)?([<>\u2264\u2265]?\s*\d+(?:[.,]\d+)*)(?!\s*\/|[\d.,])/.exec(vs)||/\(([<>\u2264\u2265]?\s*\d+(?:[.,]\d+)*)\)/.exec(vs);if(q){const v=numOf(q[1].replace(/^[<>\u2264\u2265]\s*/,''));if(!isNaN(v))o.push([x.abbr,v,q[1]])}return o}
-function graph(){const r=run();if(!r)return;const w=$('graphWrap');
+function graph(q){const r=run();if(!r)return;const w=$('graphWrap');
   const keys=[...r.keys].sort((a,b)=>a-b);const S=new Map();
   for(const k of keys){const g=r.groups.get(k);for(const x of g.items.values())if(x.abbr[0]!=='Δ')for(const [n,v,t] of pontos(x)){if(!S.has(n))S.set(n,[]);S.get(n).push({d:g.d,v,t,f:vrFlag(x),x})}}
   graph.S=S;const ab=r.sortI([...S.keys()].map(a=>({abbr:a.replace(/ \(título\)$/,''),a}))).map(o=>o.a);
@@ -1919,7 +1958,7 @@ function graph(){const r=run();if(!r)return;const w=$('graphWrap');
   for(const b of $('gSel').querySelectorAll('button'))b.onclick=()=>marca(b.dataset.g==='t'?ab:b.dataset.g==='2'?ab.filter(a=>S.get(a).length>1):[]);
   for(const cb of $('gSel').querySelectorAll('input'))cb.onchange=()=>{graph.sel=[...$('gSel').querySelectorAll('input:checked')].map(c=>c.value);drawCharts(S,graph.sel,r)};
   drawCharts(S,sel,r);w.hidden=false;
-  w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+  if(q!==1)w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function drawCharts(S,sel,r){$('gCharts').innerHTML=sel.length?sel.map(a=>{const c=chart1(a,S.get(a),300,150);return `<figure class="chart" data-a="${escH(a)}" role="button" tabindex="0" aria-label="${escH('Ampliar gráfico de '+a)}" title="Clique para ampliar"><h3>${escH(a)}<span>${c.ref}</span></h3>${c.svg}</figure>`}).join(''):'<span class="empty">Marque um ou mais exames acima.</span>';
   for(const f of $('gCharts').querySelectorAll('.chart')){f.onclick=()=>amplia(f.dataset.a,S);f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();amplia(f.dataset.a,S)}}}}
 function amplia(a,S){const d=$('gZoom'),des=()=>{const c=chart1(a,S.get(a),Math.max(300,Math.min(1160,innerWidth-64)),Math.max(220,Math.min(600,innerHeight-170)),true);$('gZT').textContent=a;$('gZR').textContent=c.ref;$('gZS').innerHTML=c.svg;const v=$('gZS').firstChild,b=v.viewBox.baseVal;v.style.width=b.width+'px'};des();if(!d.open)d.showModal();onresize=des;d.onclose=()=>{onresize=null};d.onclick=e=>{if(e.target===d)d.close()}}
@@ -1946,7 +1985,7 @@ const pad2=x=>String(x).padStart(2,'0');
 // curva de proteinúria: relação proteína/creatinina em g/g e, se houver, proteinúria de 24 h em g
 function protSer(res){const Z=x=>String(x).padStart(2,'0'),o={'P/C':new Map(),Prot24h:new Map()};let sup=false,sd=0;
   for(const x of res){const M=o[x.abbr];if(!M)continue;const t=String(x.v).replace(/^TXT:/,'').trim(),s=(/^[<>≤≥]/.exec(t)||[''])[0],v0=numOf(t.replace(/^[<>≤≥]\s*/,''));if(isNaN(v0))continue;if(!x.date){sd++;continue}
-    const src=String(x.src||'').toUpperCase(),pc=x.abbr==='P/C',at=src.indexOf(t.replace(/^[<>≤≥]\s*/,'').split(' ')[0]),u=(pc?/(MG|G)\s*\/\s*(MG|G)\b/:/(MG|G)\s*(?:\/|$|\s)/).exec(at<0?src:src.slice(at));let mg=!!u&&u[1]==='MG'&&!(pc&&u[2]==='MG');if(mg&&v0<(pc?10:20))mg=false;if(!mg&&v0>(pc?30:50)){mg=true;sup=sup||!u}
+    const src=String(x.src||x.srcU||'').toUpperCase(),pc=x.abbr==='P/C',at=src.indexOf(t.replace(/^[<>≤≥]\s*/,'').split(' ')[0]),u=(pc?/(MG|G)\s*\/\s*(MG|G)\b/:/(MG|G)\s*(?:\/|$|\s)/).exec(at<0?src:src.slice(at));let mg=!!u&&u[1]==='MG'&&!(pc&&u[2]==='MG');if(mg&&v0<(pc?10:20))mg=false;if(!mg&&v0>(pc?30:50)){mg=true;sup=sup||!u}
     const v=mg?v0/1000:v0,k=x.date.y*1e4+x.date.m*100+x.date.d;if(!M.has(k))M.set(k,{k,d:fmtY(x.date),t:Date.UTC(x.date.y,x.date.m-1,x.date.d||1),v,s,tx:(s?s+' ':'')+v.toFixed(v<.1?3:2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'').replace('.',',')})}
   const l=M=>[...M.values()].sort((a,b)=>a.k-b.k);return{pc:l(o['P/C']),h:l(o.Prot24h),sup,sd}}
 const protLin=S=>[S.pc.length&&'- P/C '+S.pc.map(p=>'('+p.d+'): '+p.tx+' g/g').join(' > '),S.h.length&&'- Proteinúria de 24 h '+S.h.map(p=>'('+p.d+'): '+p.tx+' g').join(' > ')].filter(Boolean);
@@ -1956,11 +1995,11 @@ function protSvg(L,un,nome){const W=720,H=270,l=46,r=26,t=24,b=44,mx=Math.max(.7
   g+=`<polyline class="ln" points="${L.map(p=>X(p).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;let ux=-99,uv=-99;
   L.forEach((p,i)=>{const x=X(p),y=Y(p.v),a=x>W-r-34?'end':x<l+34?'start':'middle',fim=i==L.length-1;g+=`<circle class="pt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"><title>${escH(p.d+': '+p.tx+' '+un)}</title></circle>`;if(x-uv>30||fim&&x-uv>14){g+=`<text class="vl" x="${x.toFixed(1)}" y="${(y-10).toFixed(1)}" text-anchor="${a}">${escH(p.tx)}</text>`;uv=x}if(x-ux>66&&(fim||X(L[L.length-1])-x>66)||i==0||fim&&x-ux>66){g+=`<text x="${x.toFixed(1)}" y="${H-20}" text-anchor="${a}">${p.d}</text>`;ux=x}});
   return`<h3 style="margin:0 0 4px;font-size:14px">${nome}</h3><svg viewBox="0 0 ${W} ${H}" class="ptg" role="img" aria-label="${escH(nome+': '+L.map(p=>p.d+' '+p.tx).join(', '))}">${g}</svg>`}
-function protCurva(){const r=run(),w=$('ptWrap');if(!r)return;w.hidden=false;const S=protSer(r.p.res),L=protLin(S),un=[['pc','Relação proteína/creatinina (g/g)','g/g'],['h','Proteinúria de 24 h (g)','g']];
+function protCurva(quieto){const r=run(),w=$('ptWrap');if(!r)return;w.hidden=false;const S=protSer(r.p.res),L=protLin(S),un=[['pc','Relação proteína/creatinina (g/g)','g/g'],['h','Proteinúria de 24 h (g)','g']];
   $('ptF').innerHTML=L.length?un.filter(([k])=>S[k].length).map(([k,n,u])=>S[k].length>1?protSvg(S[k],u,n):'<p class="det">'+n+': só uma data; a curva precisa de pelo menos duas.</p>').join(''):'<span class="empty">Não encontrei relação proteína/creatinina nem proteinúria de 24 h nos laudos colados.</span>';
   $('ptT').textContent=L.join('\n');$('ptT').hidden=$('ptCp').hidden=$('ptL').hidden=!L.length;$('bxP').hidden=!$('ptF').querySelector('svg');
   const q=S.pc.length>1?S.pc:S.h.length>1?S.h:null,m=[];if(q){const a=q[0],b=q[q.length-1],p=Math.round((1-b.v/a.v)*100),ms=Math.round((b.t-a.t)/2629800000);if(a.v>0&&p)m.push((p>0?'Queda de '+p:'Aumento de '+-p)+'% entre a primeira e a última dosagem'+(ms?', em '+ms+(ms>1?' meses':' mês'):'')+'.');m.push('A linha tracejada marca 0,5 g.')}if(S.sup)m.push('Valores altos, sem unidade reconhecida, foram lidos como mg e convertidos para g: confira.');if(S.sd)m.push(S.sd+(S.sd>1?' resultados sem data ficaram':' resultado sem data ficou')+' de fora.');$('ptM').textContent=m.join(' ');
-  w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+  if(q!==1)w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 // curva de métricas: um gráfico grande por índice, a sequência em texto e a resposta entre a primeira e a última data
 const metResp=(a,x,y)=>{const q=x-y,p=x>0?q/x*100:0,f=l=>{const c=l.find(([k])=>p>=k-1e-9);return c?c[1]:''},e=1e-9;
   if(/^(CDAI|SDAI)$/.test(a))return f([[85,a+' 85 (resposta maior)'],[70,a+' 70 (resposta moderada)'],[50,a+' 50 (resposta menor)']])||'abaixo de '+a+' 50';
@@ -1975,7 +2014,7 @@ const METK=[[/^(CDAI|SDAI|DAS)/,['ar']],[/^(ASDAS|BASDAI|BASFI|BASMI)/,['ea']],[
 function metRelSer(res){const S=new Map(),q={};for(const x of res){if(!x.met||x.pad||!x.date||isNaN(numOf(x.v)))continue;const k=keyOf(x.date,'y');if(!S.has(x.abbr))S.set(x.abbr,new Map());if(!S.get(x.abbr).has(k))S.get(x.abbr).set(k,x)}
   const A=[...S.keys()].filter(a=>S.get(a).size>1).sort((a,b)=>(ORDER[a]??999)-(ORDER[b]??999));A.forEach(a=>{for(const k of (METK.find(([r])=>r.test(a))||[0,[]])[1])q[k]=(q[k]||0)+1});
   return {t:A.map(a=>'- Evolução do '+a.replace(/^(CLASI|CDASI) /,'$1 de ')+': '+[...S.get(a)].sort((x,y)=>x[0]-y[0]).map(([,x])=>x.v+' ('+fmtY(x.date)+')').join(' > ')).join('\n'),K:Object.keys(q).sort((a,b)=>q[b]-q[a])}}
-window.metRelTx=()=>{const T=[...STASH.map(x=>x.text),$('inp').value].filter(t=>t.trim());return T.length?metRelSer(parseMany(T,{met:1,dif:'both',dflt:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res).t:''};
+window.metRelTx=()=>{const T=fontes();return T.length?metRelSer(parseMany(T,{met:1,dif:'both',dflt:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res).t:''};
 function metCurva(quieto){const r=run(),w=$('mcWrap');if(!r){w.hidden=true;return}w.hidden=false;const S=new Map(),n1=v=>String(Math.round(v*100)/100).replace('.',',');
   for(const k of [...r.keys].sort((a,b)=>a-b)){const g=r.groups.get(k);for(const x of r.sortI([...g.items.values()]))if(x.met){const v=numOf(x.v);if(isNaN(v))continue;if(!S.has(x.abbr))S.set(x.abbr,[]);S.get(x.abbr).push({d:g.d,v,t:x.v,f:vrFlag(x),x})}}
   const A=r.sortI([...S.keys()].map(a=>({abbr:a}))).map(o=>o.abbr),M=A.filter(a=>S.get(a).length>1),U=A.filter(a=>S.get(a).length<2),gr=(a,p)=>{const c=metGrau(a,p.t);return c?' ('+c.t+')':''};
@@ -1985,11 +2024,11 @@ function metCurva(quieto){const r=run(),w=$('mcWrap');if(!r){w.hidden=true;retur
   $('mcT').textContent=L.join('\n')+(R.length?'\n\nDa primeira à última data:\n'+R.join('\n'):'');$('mcT').hidden=$('mcCp').hidden=!L.length;$('bxM').hidden=!M.length;{const q=metRelSer(r.p.res);$('mcL').hidden=!q.t||!q.K.length}
   const sd=A.filter(a=>S.get(a).some(p=>p.x.pad)),m=[];if(M.length){m.push('Faixa verde: baixa atividade. A resposta compara só a primeira e a última data do texto: confira se a primeira é a de antes do tratamento.');if(U.length)m.push('Com uma só data, sem curva: '+U.join(', ')+'.')}if(sd.length)m.push('Há valor sem data no texto, que entrou na data padrão: '+sd.join(', ')+'.');$('mcM').textContent=m.join(' ');
   if(!quieto)w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-$('bMet').onclick=()=>{compact();metCurva()};$('mcCp').onclick=()=>copy($('mcT').textContent);$('mcL').onclick=()=>{const r=run(),q=r&&metRelSer(r.p.res);if(q&&q.K.length)window.levarRel({K:q.K,mt:{mcv:q.t}})};
-window.protTx=()=>{const T=textosExtrator();if(!T.length)return'';const v=$('dflt').value.split('-');return protLin(protSer(parseMany(T,{dif:'both',dflt:v.length===3?{y:+v[0],m:+v[1],d:+v[2],h:null,mi:null}:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res)).join('\n')};
-$('bProt').onclick=protCurva;$('ptCp').onclick=()=>copy($('ptT').textContent);
+$('bMet').onclick=()=>{if(!OED)compact();metCurva()};$('mcCp').onclick=()=>copy($('mcT').textContent);$('mcL').onclick=()=>{const r=run(),q=r&&metRelSer(r.p.res);if(q&&q.K.length)window.levarRel({K:q.K,mt:{mcv:q.t}})};
+window.protTx=()=>{const T=textosExtrator();if(!T.length)return'';if(OED!=null){const r=run();return r?protLin(protSer(r.p.res)).join('\n'):''}const v=$('dflt').value.split('-');return protLin(protSer(parseMany(T,{dif:'both',dflt:v.length===3?{y:+v[0],m:+v[1],d:+v[2],h:null,mi:null}:null,dmoEx:[],dmoSc:'t',dmoDev:'',dmoDt:''}).res)).join('\n')};
+$('bProt').onclick=()=>{if(OED==='')compact();protCurva()};$('ptCp').onclick=()=>copy($('ptT').textContent);
 $('ptL').onclick=()=>window.levarRel({K:['nl','ls','an','rn'],ld:'ld_nl',mt:{pcv:$('ptT').textContent}});
-$('bComp').onclick=compact;$('bCat').onclick=categ;$('bTab').onclick=table;$('bGraph').onclick=()=>{compact();graph()};
+$('bComp').onclick=()=>compact();$('bCat').onclick=()=>categ();$('bTab').onclick=()=>table();$('bGraph').onclick=()=>{if(!OED)compact();graph()};
 document.querySelector('.optsWrap').addEventListener('toggle',e=>{$('opts').hidden=!e.target.open});
 const OCR={w:null,busy:false,q:[]},LIB=new URL('lib/',location.href.split(/[?#]/)[0]).href,TS=LIB+'tesseract-5.1.1/';
 function ocrLib(){return window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=TS+'tesseract.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('Não foi possível carregar o OCR (sem internet?)'));document.head.appendChild(sc)})}
@@ -2068,21 +2107,29 @@ $('bFoto').onclick=()=>$('fFoto').click();$('fFoto').onchange=e=>{ocrFiles(e.tar
 $('inp').addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);if(it.length&&(e.clipboardData.getData('text/plain')||'').trim().length<300){e.preventDefault();ocrFiles(it)}});
 document.addEventListener('paste',e=>{if(e.target===$('inp'))return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);if(it.length){e.preventDefault();ocrFiles(it)}});
 $('inp').addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});$('inp').addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)||isPdf(f));if(f.length){e.preventDefault();ocrFiles(f)}});
-{let tmr=null;$('inp').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(STASH.length||$('inp').value.trim()){graph.sel=null;compact();if(!$('graphWrap').hidden)graph();if(!$('mcWrap').hidden)metCurva(1)}},450)})}
+{let tmr=null;$('inp').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(laudos().length){graph.sel=null;compact();if($('tabWrap').style.display!=='none'&&OED!=null)table(1);if(!$('graphWrap').hidden)graph();if(!$('mcWrap').hidden)metCurva(1)}},450)})}
 
-$('bEx').onclick=()=>{$('inp').value=SAMPLE;compact()};
+$('bEx').onclick=()=>{edSolta();$('inp').value=SAMPLE;compact()};
 $('bAdd').onclick=()=>{const t=$('inp').value;if(!t.trim()){toast('Cole um laudo antes');return}STASH.push({text:t,label:stashLabel(t)});$('inp').value='';stashDraw();compact();$('inp').focus();toast('Laudo guardado — cole o próximo')};
 $('bOcrRaw').onclick=()=>{const t=$('ocrRaw').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Leitura bruta copiada'))}catch(e){}};
-{const rr=()=>{if(STASH.length||$('inp').value.trim())($('outT').textContent==='Exames por categoria'?categ:compact)()};for(const el of [...document.querySelectorAll('input[name=dmoEx]'),$('dmoDev'),$('dmoDt')])for(const ev of ['change','input'])el.addEventListener(ev,rr)}
-$('bClr').onclick=()=>{FLG.clear();DV.esc.clear();DV.nao.clear();DV.lista=[];clearTimeout(DV.t);$('dvW').hidden=$('metN').hidden=true;for(const el of document.querySelectorAll('input[name=dmoEx]'))el.checked=false;$('dmoDev').value='';$('dmoDt').value='';try{$('ocrRaw').textContent='';$('ocrRawW').hidden=true}catch(e){}STASH.length=0;stashDraw();$('inp').value='';$('legend').hidden=true;$('graphWrap').hidden=$('ptWrap').hidden=$('mcWrap').hidden=true;graph.sel=null;$('out').innerHTML=VAZIO;$('det').textContent='';$('tabWrap').style.display='none';$('unkWrap').style.display='none'};
-$('bCopy').onclick=()=>{const o=$('out');if(o.querySelector('.empty'))return;const txt=o.textContent;const c=o.cloneNode(true);c.querySelectorAll('.hl').forEach(e=>{const b=document.createElement('b');b.textContent=e.textContent;if(!e.classList.contains('dmo'))b.dataset.f=e.classList.contains('lo')?'lo':'hi';e.replaceWith(b)});c.querySelectorAll('.vn').forEach(e=>{e.removeAttribute('class');e.dataset.f='n'});const html='<div>'+c.innerHTML.split('\n').join('<br>')+'</div>';copyRich(txt,html)};
+{const rr=()=>{if(tem())refaz()};for(const el of [...document.querySelectorAll('input[name=dmoEx]'),$('dmoDev'),$('dmoDt')])for(const ev of ['change','input'])el.addEventListener(ev,rr)}
+$('bClr').onclick=()=>{edSolta();FLG.clear();DV.esc.clear();DV.nao.clear();DV.lista=[];clearTimeout(DV.t);$('dvW').hidden=$('metN').hidden=true;for(const el of document.querySelectorAll('input[name=dmoEx]'))el.checked=false;$('dmoDev').value='';$('dmoDt').value='';try{$('ocrRaw').textContent='';$('ocrRawW').hidden=true}catch(e){}STASH.length=0;stashDraw();$('inp').value='';$('legend').hidden=true;$('graphWrap').hidden=$('ptWrap').hidden=$('mcWrap').hidden=true;graph.sel=null;$('out').innerHTML=VAZIO;$('det').textContent='';$('tabWrap').style.display='none';$('unkWrap').style.display='none'};
+$('bCopy').onclick=()=>{const o=$('out');if(o.querySelector('.empty'))return;edCores();const txt=o.textContent;const c=o.cloneNode(true);c.querySelectorAll('.hl').forEach(e=>{const b=document.createElement('b');b.textContent=e.textContent;if(!e.classList.contains('dmo'))b.dataset.f=e.classList.contains('lo')?'lo':'hi';e.replaceWith(b)});c.querySelectorAll('.vn').forEach(e=>{e.removeAttribute('class');e.dataset.f='n'});const html='<div>'+c.innerHTML.split('\n').join('<br>')+'</div>';copyRich(txt,html)};
 // colar no próprio resultado: entra como item guardado (com × para tirar) e tudo é refeito junto
 function colaComp(t,html){if(!t||!t.trim())return;try{cpMarcas(html)}catch(e){}const C=cpParse(t,{dflt:null});const MT=metPre(t,{});let txt=C&&!MT?C.used.join('\n'):t;if(!C&&!(MT&&(MT.res.length||MT.unk.length))){let n=0;try{const p=parse(t,{dif:val('dif'),dflt:null});n=p.res.length+(p.pfp||p.eco||p.cat||p.liq||p.dmo?1:0)}catch(e){}if(!n){toast('Não reconheci exames no texto colado');return}}
   if(STASH.some(x=>x.text===txt)){toast('Esse resultado já foi colado');return}
   STASH.push({text:txt,label:stashLabel(txt)});stashDraw();graph.sel=null;compact();const nd=last?last.keys.length:0;if($('tabWrap').style.display!=='none')table();if(!$('graphWrap').hidden)graph();if(!$('mcWrap').hidden)metCurva(1);
   toast(C&&C.semAno?'Datas sem ano: usei a mais recente. Confira':nd>1?nd+' datas reunidas: use Tabela ou Gráfico':'Resultado colado')}
-{const o=$('out');o.addEventListener('beforeinput',e=>e.preventDefault());o.addEventListener('input',()=>{if(STASH.length||$('inp').value.trim())($('outT').textContent==='Exames por categoria'?categ:compact)();else o.innerHTML=VAZIO});
- o.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&t.trim()){e.preventDefault();colaComp(t,e.clipboardData.getData('text/html'))}});
+{const o=$('out');let meu='';try{o.contentEditable='plaintext-only'}catch(e){o.contentEditable='true'}
+ o.addEventListener('focus',()=>{if(o.querySelector('.empty'))o.textContent=''});
+ o.addEventListener('input',()=>{if(!ED.sujo){if(OED==null){const l=laudos();ED.base=l;ED.inp=$('inp').value;if(l.length)edGuarda()}else{edGuarda();const q=novos();if(q.fora)ED.base=[...ED.base,...STASH.map(x=>x.text)];else{ED.base=laudos();ED.inp=$('inp').value}}ED.sujo=true}
+  const t=lerOut();OED=t;if(t===ED.ger&&laudos().length&&!novos().n.length){edSolta();ED.sujo=false}edBar();clearTimeout(ED.t);ED.t=setTimeout(edAbertos,450)});
+ o.addEventListener('blur',()=>{clearTimeout(ED.t);if(OED===''&&!laudos().length)edSolta();if(!lerOut()&&OED==null){if(laudos().length)refaz();else{o.innerHTML=VAZIO;if(last){last=null;$('bClr').onclick()}}return}if(ED.sujo){edAbertos();edCores()}});
+ const pega=()=>{meu=String(getSelection()).trim()};o.addEventListener('copy',pega);o.addEventListener('cut',pega);
+ // colar: resultado ou laudo inteiro entra junto com os demais; um trecho curto, ou o que saiu daqui mesmo, entra onde está o cursor
+ o.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t||!t.trim())return;e.preventDefault();const n=t.replace(/\r/g,'');
+  if(lerOut()&&(n.trim()===meu||!/\n/.test(n.trim())&&!cpParse(n,{dflt:null})))document.execCommand('insertText',false,n);else colaComp(t,e.clipboardData.getData('text/html'))});
+ $('outR').onclick=()=>{edSolta();refaz();edAbertos();o.focus()};
  $('bCola').onclick=async()=>{let t=null,h='';try{for(const i of await navigator.clipboard.read()){if(i.types.includes('text/html'))h=await(await i.getType('text/html')).text();if(i.types.includes('text/plain'))t=await(await i.getType('text/plain')).text()}}catch(e){}if(t==null)try{t=await navigator.clipboard.readText()}catch(e){}if(t==null){o.focus();toast('Use Ctrl + V (ou toque e segure) no campo')}else if(!t.trim())toast('Não há texto copiado');else colaComp(t,h)}}
 $('bCopyT').onclick=()=>copy(lastTSV);
 // ---------- Baixar gráficos (PNG) e tabela (Excel e PNG). Tudo é gerado no navegador ----------
@@ -2134,7 +2181,7 @@ $('bxT').onclick=()=>bxTabPng().catch(()=>toast('Não consegui gerar a imagem'))
 $('bxM').onclick=()=>bxGraf([...$('mcF').querySelectorAll('.chart')].map(f=>({t:f.querySelector('h3').firstChild.textContent,ref:f.querySelector('h3 span').textContent,svg:f.querySelector('svg')})),'curva-metricas-'+bxDia()+'.png').catch(()=>toast('Não consegui gerar a imagem'));
 $('bxP').onclick=()=>bxGraf([...$('ptF').querySelectorAll('svg')].map(s=>({t:s.previousElementSibling?s.previousElementSibling.textContent:'Proteinúria',ref:'tracejado: 0,5 g',svg:s})),'curva-proteinuria-'+bxDia()+'.png').catch(()=>toast('Não consegui gerar a imagem'));
 
-for(const el of document.querySelectorAll('input[type=radio]'))el.addEventListener('change',()=>{try{localStorage.setItem('ext-'+el.name,el.value)}catch(e){}if(last&&(STASH.length||$('inp').value.trim()))($('outT').textContent==='Exames por categoria'?categ:compact)()});
+for(const el of document.querySelectorAll('input[type=radio]'))el.addEventListener('change',()=>{try{localStorage.setItem('ext-'+el.name,el.value)}catch(e){}if(last&&tem())refaz()});
 try{for(const nm of ['df','ord','dif','pcrU','dmoSc','ocrEng']){const v=localStorage.getItem('ext-'+nm);const el=v&&document.querySelector(`input[name=${nm}][value="${v}"]`);if(el)el.checked=true}}catch(e){}
 }
 </script>
