@@ -83,6 +83,7 @@ tr.cat i,.cap i{width:14px;height:9px;border-radius:3px 3px 1px 1px;display:inli
 .chart .pt.hi{fill:var(--hiInk);stroke:var(--hiInk)}.chart .pt.lo{fill:var(--loInk);stroke:var(--loInk)}
 .chart text.vl{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}.chart text.vl.hi{fill:var(--hiInk)}.chart text.vl.lo{fill:var(--loInk)}
 #tab tr.dbmd td{font-style:italic;color:var(--mute)}#tab tr.dbmd td.hi{color:var(--hiInk)}
+.gbt{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
 figure.chart{margin:0;cursor:zoom-in}figure.chart:hover{border-color:var(--brand)}figure.chart:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #gZoom{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}#gZoom::backdrop{background:#0008}.gzh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gzh h2{margin:0;font-size:18px}#gZR{color:var(--mute);font-size:13px;margin-right:auto}#gZS{border:0;padding:0}#gZS svg{max-width:100%}#gZS text{font-size:12.5px}
 details.more{border-top:1px solid var(--line);padding:10px 12px}
@@ -243,7 +244,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v285</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v286</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -1701,15 +1702,21 @@ function cpDestaca(res){const M=vrMem(),A={};let novo=false;const ok=a=>!(a in A
 function cpMarcas(html){if(!html||!/data-f=/.test(html))return;const D=new DOMParser().parseFromString(html,'text/html');for(const e of D.querySelectorAll('[data-f]'))if(/^(hi|lo|n)$/.test(e.dataset.f)&&!e.querySelector('[data-f]'))e.textContent=e.textContent+'\u0001'+e.dataset.f;for(const b of D.querySelectorAll('br'))b.replaceWith('\n');
   const C=cpParse(D.body.textContent,{dflt:null,dif:'both'});if(C)for(const x of C.res){const m=/^(.*?)\u0001(hi|lo|n)/.exec(x.v);if(m)FLG.set(fgK({...x,v:m[1]}),m[2])}}
 const tok=x=>{const t=x.abbr+' '+String(x.v).replace(/^TXT:/,''),f=vrFlag(x);return {t,h:f?`<span class="hl ${f}" title="${f==='hi'?'Acima':'Abaixo'} do valor de referência${x.vrO?' ('+x.vrO+')':''}">${escH(t)}</span>`:vrFit(x)&&!x.vrO||FLG.get(fgK(x))==='n'?`<span class="vn">${escH(t)}</span>`:escH(t),f}};
+// pontos do gráfico: [nome, número, rótulo]. "<0,6" entra no limite, com o sinal no rótulo; autoanticorpos e sorologias entram pelo título (série própria) ou pela dosagem
+function pontos(x){const vs=String(x.v).replace(/^TXT:/,'').trim(),o=[];if(!(x.abbr in AUTO)&&x.cat!=='Sorologias e infecção'){const v=numOf(vs.replace(/^[<>\u2264\u2265]\s*/,''));return isNaN(v)?o:[[x.abbr,v,vs]]}
+  const m=/(?:^|[^\d])1\/(\d+)/.exec(vs);if(m)o.push([x.abbr+' (título)',+m[1],'1/'+m[1]]);if(x.abbr==='FAN'||x.abbr==='ANCA')return o;
+  const q=/^(?:(?:NR|R|Neg|Pos|Indet|ND|Det)\s+)?([<>\u2264\u2265]?\s*\d+(?:[.,]\d+)*)(?!\s*\/|[\d.,])/.exec(vs)||/\(([<>\u2264\u2265]?\s*\d+(?:[.,]\d+)*)\)/.exec(vs);if(q){const v=numOf(q[1].replace(/^[<>\u2264\u2265]\s*/,''));if(!isNaN(v))o.push([x.abbr,v,q[1]])}return o}
 function graph(){const r=run();if(!r)return;const w=$('graphWrap');
   const keys=[...r.keys].sort((a,b)=>a-b);const S=new Map();
-  for(const k of keys){const g=r.groups.get(k);for(const x of g.items.values()){if(x.abbr in AUTO||x.cat==='Sorologias e infecção')continue;const vs=String(x.v).replace(/^TXT:/,'').trim();if(/^[<>\u2264\u2265]/.test(vs))continue;const v=numOf(vs);if(isNaN(v))continue;if(!S.has(x.abbr))S.set(x.abbr,[]);S.get(x.abbr).push({d:g.d,v,t:vs,f:vrFlag(x),x})}}
-  const ab=r.sortI([...S.keys()].map(a=>({abbr:a}))).map(o=>o.abbr).filter(a=>S.get(a).length>=2);
-  if(!ab.length){w.hidden=false;$('gSel').innerHTML='';$('gCharts').innerHTML='<span class="empty">Para o gráfico, é preciso o mesmo exame em pelo menos duas datas.</span>';return}
+  for(const k of keys){const g=r.groups.get(k);for(const x of g.items.values())for(const [n,v,t] of pontos(x)){if(!S.has(n))S.set(n,[]);S.get(n).push({d:g.d,v,t,f:vrFlag(x),x})}}
+  const ab=r.sortI([...S.keys()].map(a=>({abbr:a.replace(/ \(título\)$/,''),a}))).map(o=>o.a);
+  if(!ab.length){w.hidden=false;$('gSel').innerHTML='';$('gCharts').innerHTML='<span class="empty">Nenhum exame com valor numérico para o gráfico.</span>';return}
   let sel=graph.sel&&graph.sel.filter(a=>S.has(a));
   if(!sel||!sel.length){const multi=ab.filter(a=>S.get(a).length>=2);const alt=multi.filter(a=>S.get(a).some(p=>p.f));sel=(alt.length?alt:multi.filter(a=>['Hb','Leuco','Plaq','Cr','PCR','VHS'].includes(a))).slice(0,6);if(!sel.length)sel=(multi.length?multi:ab).slice(0,4)}
+  const marca=l=>{for(const c of $('gSel').querySelectorAll('input'))c.checked=l.includes(c.value);graph.sel=l;drawCharts(S,l,r)};
   graph.sel=sel;
-  $('gSel').innerHTML=ab.map(a=>{const alt=S.get(a).some(p=>p.f);return `<label class="${alt?'alt':''}"><input type="checkbox" value="${escH(a)}"${sel.includes(a)?' checked':''}>${escH(a)}${S.get(a).length>1?' <span class="det">('+S.get(a).length+')</span>':''}</label>`}).join('');
+  $('gSel').innerHTML='<span class="gbt"><button type="button" data-g="t">Todos ('+ab.length+')</button><button type="button" data-g="2">Com 2 ou mais datas ('+ab.filter(a=>S.get(a).length>1).length+')</button><button type="button" data-g="0">Nenhum</button></span>'+ab.map(a=>{const alt=S.get(a).some(p=>p.f);return `<label class="${alt?'alt':''}"><input type="checkbox" value="${escH(a)}"${sel.includes(a)?' checked':''}>${escH(a)}${S.get(a).length>1?' <span class="det">('+S.get(a).length+')</span>':''}</label>`}).join('');
+  for(const b of $('gSel').querySelectorAll('button'))b.onclick=()=>marca(b.dataset.g==='t'?ab:b.dataset.g==='2'?ab.filter(a=>S.get(a).length>1):[]);
   for(const cb of $('gSel').querySelectorAll('input'))cb.onchange=()=>{graph.sel=[...$('gSel').querySelectorAll('input:checked')].map(c=>c.value);drawCharts(S,graph.sel,r)};
   drawCharts(S,sel,r);w.hidden=false;
   w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
