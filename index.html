@@ -81,7 +81,10 @@ tr.cat i,.cap i{width:14px;height:9px;border-radius:3px 3px 1px 1px;display:inli
 .chart text{font:10.5px "IBM Plex Sans",sans-serif;fill:var(--mute)}
 .chart .pt{fill:var(--card);stroke:var(--brand);stroke-width:2}
 .chart .pt.hi{fill:var(--hiInk);stroke:var(--hiInk)}.chart .pt.lo{fill:var(--loInk);stroke:var(--loInk)}
-.chart text.vl{fill:var(--ink);font-weight:600}
+.chart text.vl{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}.chart text.vl.hi{fill:var(--hiInk)}.chart text.vl.lo{fill:var(--loInk)}
+#tab tr.dbmd td{font-style:italic;color:var(--mute)}#tab tr.dbmd td.hi{color:var(--hiInk)}
+figure.chart{margin:0;cursor:zoom-in}figure.chart:hover{border-color:var(--brand)}figure.chart:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#gZoom{width:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}#gZoom::backdrop{background:#0008}.gzh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gzh h2{margin:0;font-size:18px}#gZR{color:var(--mute);font-size:13px;margin-right:auto}#gZS{border:0;padding:0}#gZS svg{max-width:100%}#gZS text{font-size:12.5px}
 details.more{border-top:1px solid var(--line);padding:10px 12px}
 details.more summary{cursor:pointer;font-weight:600;font-size:14px}
 .unk{font:12.5px/1.5 "IBM Plex Mono",monospace;color:var(--mute);white-space:pre-wrap;margin:8px 0 0}
@@ -205,14 +208,16 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     <section class="card" aria-live="polite">
       <div class="cardh"><h2 id="outT">Resultado compactado</h2><button class="ghost" id="bCola" style="margin-left:auto" title="Cola aqui resultados já compactados; eles se juntam aos laudos que estiverem abertos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M12 10v7M9 14l3 3 3-3"/></svg>Colar</button><button class="pri" id="bCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copiar</button></div>
       <pre id="out" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-multiline="true" aria-labelledby="outT"><span class="empty">O resultado compactado aparece aqui.<br>Você também pode colar aqui (Ctrl + V) resultados já compactados, para montar tabela e gráfico.</span></pre>
-      <div class="legend" id="legend" hidden><span class="lgG"><span class="hl hi">valor</span>acima do VR</span><span class="lgG"><span class="hl lo">valor</span>abaixo do VR</span><span class="lgG">O destaque usa a referência impressa no laudo; confira os casos limítrofes.</span><span class="lgD"><span class="hl lo">T</span>osteopenia (−1,0 a −2,5)</span><span class="lgD"><span class="hl hi">T</span>osteoporose (≤ −2,5)</span><span class="lgD"><span class="hl hi">Z</span>baixa DMO para a idade (≤ −2,0)</span></div>
+      <div class="legend" id="legend" hidden><span class="lgG"><span class="hl hi">valor</span>acima do VR</span><span class="lgG"><span class="hl lo">valor</span>abaixo do VR</span><span class="lgG">O destaque usa a referência impressa no laudo. Em resultado colado, usa a de laudos já lidos neste navegador ou a usual de adulto (passe o mouse para ver qual). Confira os casos limítrofes.</span><span class="lgD"><span class="hl lo">T</span>osteopenia (−1,0 a −2,5)</span><span class="lgD"><span class="hl hi">T</span>osteoporose (≤ −2,5)</span><span class="lgD"><span class="hl hi">Z</span>baixa DMO para a idade (≤ −2,0)</span></div>
     </section>
 
     <section class="card" id="graphWrap" hidden>
-      <div class="cardh"><h2>Evolução</h2><span class="det">Marque os exames; a faixa verde é o valor de referência do laudo.</span></div>
+      <div class="cardh"><h2>Evolução</h2><span class="det">Marque os exames e clique no gráfico para ampliar. Faixa verde: valor de referência.</span></div>
       <div class="gsel" id="gSel"></div>
       <div class="charts" id="gCharts"></div>
     </section>
+
+    <dialog id="gZoom" aria-labelledby="gZT"><div class="gzh"><h2 id="gZT"></h2><span id="gZR"></span><form method="dialog"><button class="pri" autofocus>Fechar</button></form></div><div class="chart" id="gZS"></div></dialog>
 
     <section class="card" id="ptWrap" hidden>
       <div class="cardh"><h2>Curva de proteinúria</h2><button id="ptCp">Copiar</button><button class="pri" id="ptL">Levar para o relatório</button></div>
@@ -238,7 +243,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v284</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v285</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -1411,7 +1416,7 @@ function stashDraw(){const el=$('stash');if(!STASH.length){el.hidden=true;el.inn
   el.innerHTML='<span class="sl">Guardados:</span>'+STASH.map((x,i)=>'<span class="sc">'+x.label.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<button data-i="'+i+'" title="Remover este laudo" aria-label="Remover">×</button></span>').join('');
   for(const b of el.querySelectorAll('button'))b.onclick=()=>{STASH.splice(+b.dataset.i,1);stashDraw();if(STASH.length||$('inp').value.trim())compact();else $('bClr').onclick()}}
 // PCR em mg/L: converte o que o laudo traz em mg/dL e escreve a unidade; sem unidade reconhecida, fica como está, com (?). O destaque e a faixa vêm da referência original
-function pcrMgL(x){if(!/^PCR(us)?$/.test(x.abbr)||x.pcrK)return;const v=String(x.v).replace(/^TXT:/,'').trim(),m=/^([<>≤≥]?\s*)(\d+(?:[.,]\d+)?)$/.exec(v);if(!m)return;const s=(String(x.src||'')+' '+(x.ctx||[]).join(' ')).toUpperCase(),a=RegExp('(?<![\\d.,])'+m[2].replace(/[.,]/,'[.,]')+'\\s*MG\\s*/\\s*(DL|L)\\b').exec(s),i=s.search(/PCR|PROTEINA C|C.? ?REATIVA/),b=a||/MG\s*\/\s*(DL|L)\b/.exec(s.slice(Math.max(0,i),Math.max(0,i)+200)),u=b&&b[1];
+function pcrMgL(x){if(!/^PCR(us)?$/.test(x.abbr)||x.pcrK)return;if(x.cp){const c=/^([<>≤≥]?)(\d+)(?:[.,](\d+))?\s*mg\/dL$/i.exec(x.v);if(c)x.v=c[1]+(+(c[2]+'.'+(c[3]||0))*10).toFixed(Math.max(0,(c[3]||'').length-1)).replace('.',',')+' mg/L';return}const v=String(x.v).replace(/^TXT:/,'').trim(),m=/^([<>≤≥]?\s*)(\d+(?:[.,]\d+)?)$/.exec(v);if(!m)return;const s=(String(x.src||'')+' '+(x.ctx||[]).join(' ')).toUpperCase(),a=RegExp('(?<![\\d.,])'+m[2].replace(/[.,]/,'[.,]')+'\\s*MG\\s*/\\s*(DL|L)\\b').exec(s),i=s.search(/PCR|PROTEINA C|C.? ?REATIVA/),b=a||/MG\s*\/\s*(DL|L)\b/.exec(s.slice(Math.max(0,i),Math.max(0,i)+200)),u=b&&b[1];
   x.fl=vrFlag(x);const f=vrFit(x),k=u==='DL'?10:1;x.ff=f&&f.map(o=>({r:{...o.r,lo:o.r.lo*k,hi:o.r.hi*k},v:o.v*k}));x.pcrK=k;
   if(!u){x.v=v+' (?)';return}const d=(m[2].split(/[.,]/)[1]||'').length;x.v=m[1]+(k===10?(parseFloat(m[2].replace(',','.'))*10).toFixed(Math.max(0,d-1)).replace('.',','):m[2])+' mg/L'}
 function run(){
@@ -1422,7 +1427,7 @@ function run(){
   // resultado colado já compactado: se o laudo do mesmo dia também está aqui, vale o laudo, que traz a referência
   {const dk=x=>x.date?x.date.y+'-'+x.date.m+'-'+x.date.d+'|'+x.abbr:'|'+x.abbr,L=new Map();for(const x of p.res)if(!x.cp){if(!L.has(dk(x)))L.set(dk(x),[]);L.get(dk(x)).push(x)}
    const t=x=>x.date&&x.date.h!=null?x.date.h*60+x.date.mi:null;p.res=p.res.filter(x=>!x.cp||!(L.get(dk(x))||[]).some(o=>t(o)==null||t(x)==null||t(o)===t(x)))}
-  if(val('pcrU')==='mgl')p.res.forEach(pcrMgL);
+  if(val('pcrU')==='mgl')p.res.forEach(pcrMgL);cpDestaca(p.res);
   const f=val('df'),ord=val('ord');
   const groups=new Map();
   const splitDays=new Set();if(f!=='h'){const seen=new Map();for(const r of p.res){if(!r.date||r.date.h==null)continue;const dk=keyOf(r.date,f)+'|'+r.abbr;const tk=keyOf(r.date,'h');if(seen.has(dk)&&seen.get(dk)!==tk)splitDays.add(keyOf(r.date,f));else if(!seen.has(dk))seen.set(dk,tk)}}
@@ -1491,9 +1496,10 @@ function cpTok(t,dif){if(!CPA){CPA=new Map();for(const e of GEN)CPA.set(e.abbr.t
     const g=!e&&(/^Gaso[AV]?\.\w+$/i.test(k)?'Gasometria':/^[\w\/-]+\.(IgG|IgM|IgA|Tot|Avidez)$/.test(k)?(/^(aCL|aB2GP1|aPS|aPT|aPE)\./.test(k)?'Autoimunidade':'Sorologias e infecção'):/^RetAbs$|^AtvP$/.test(k)?'Hemograma':'');if(!e&&!g)continue;
     if(!/^[<>≤≥+-]?\s*\d|^\+|^[A-Za-zÀ-ú]/.test(v)||v.length>90)continue;const a=e?e.abbr:k;
     if(DIFF.has(a)){const m=/^(\S+) \((\S+?)%\)$/.exec(v);if(m)v=dif==='pct'?m[2]+'%':dif==='abs'?m[1]:v}
+    if(/^PCR/.test(a)&&/^[<>≤≥]?\d+(?:[.,]\d+)?$/.test(v))v+=' mg/L';
     return [{abbr:a,cat:/^(aCL|aB2GP1|AL)(\.|$)/.test(a)?'Autoimunidade':e?e.cat:g,v}]}
   // nome por extenso ou sinônimo (TGO, creatinina…)
-  {const n=norm(t),e=GEN.find(e=>e.re.test(n));if(e){const m=/^[\s:=]*([<>≤≥]?\s*-?\d[\d.,]*\s*%?(?:\s*\(\d[\d.,]*%\))?)(?:\s*(?:mg|g|mm|U|UI|ng|pg|µg|ug|mEq|mmol|mL|\/)\S*)?$/i.exec(n.replace(e.re,''));if(m&&!/^PCR/.test(e.abbr))return [{abbr:e.abbr,cat:e.cat,v:V(m[1])}];if(m)return [{abbr:e.abbr,cat:e.cat,v:V(m[1])+(/MG\s*\/\s*L\b/.test(n)?' mg/L':/MG\s*\/\s*DL\b/.test(n)?' mg/dL':'')}]}}
+  {const n=norm(t),e=GEN.find(e=>e.re.test(n));if(e){const m=/^[\s:=]*([<>≤≥]?\s*-?\d[\d.,]*\s*%?(?:\s*\(\d[\d.,]*%\))?)(?:\s*(?:mg|g|mm|U|UI|ng|pg|µg|ug|mEq|mmol|mL|\/)\S*)?$/i.exec(n.replace(e.re,''));if(m&&!/^PCR/.test(e.abbr))return [{abbr:e.abbr,cat:e.cat,v:V(m[1])}];if(m)return [{abbr:e.abbr,cat:e.cat,v:V(m[1])+(/MG\s*\/\s*DL\b/.test(n)?' mg/dL':' mg/L')}]}}
   return null}
 function cpSero(t,ig){t=t.trim();if(ig)t='IGRA (QuantiFERON) '+t.replace(/^./,c=>c.toLowerCase());const S=new Map();for(const a in SFIX)S.set(SFIX[a],a);for(const k in SNM)for(const g of ['IgM','IgG','IgA','Tot','Avidez'])if(!S.has(sName(k+'.'+g)))S.set(sName(k+'.'+g),k+'.'+g);
   let n=[...S.keys()].filter(x=>t.startsWith(x+' ')).sort((a,b)=>b.length-a.length)[0],a=n&&S.get(n);if(!a){const m=/^(Ig[GMA]) anti-(\S+)(?= )/.exec(t);if(!m)return null;n=m[0];a=m[2]+'.'+m[1]}
@@ -1572,6 +1578,11 @@ function hlLine(l){
   const pre=l.slice(0,k+3);let body=l.slice(k+3),end='';if(/\.$/.test(body)&&kind!=='eco'){end='.';body=body.slice(0,-1)}
   return escH(pre)+body.split(' | ').map(t=>{if(kind==='dmo'){const m=/^(.*?)(\s\(\d+,\d+\))$/.exec(t);if(m)return hlSpan(m[1],hlTok(kind,m[1]))+escH(m[2])}return hlSpan(t,hlTok(kind,t))}).join(' | ')+escH(end)}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// variação da BMD (g/cm²) e da CVF (L) em relação ao exame anterior e, a partir de três exames, também ao primeiro; sempre em ordem de data
+function bmdVar(r,a){const cvf=/^CVF/.test(a),P=[...r.keys].sort((x,y)=>x-y).map(k=>{const I=r.groups.get(k).items,x=I.get(a),v=x?numOf(x.v):NaN,ap=!cvf&&I.get('Aparelho');return {k,v,ap:ap?String(ap.v).trim():''}}).filter(p=>p.v>0);if(P.length<2)return [];
+  const sg=(n,c)=>{const t=Math.abs(n).toFixed(c).replace('.',',');return (/[1-9]/.test(t)?n>0?'+':'-':'')+t},l=a,
+  f=b=>r.keys.map(k=>{const i=P.findIndex(p=>p.k===k);if(i<1)return null;const q=b(i),p=P[i],d=p.v-q.v,dif=!!(p.ap&&q.ap&&p.ap!==q.ap);return {t:sg(d,cvf?2:3)+(cvf?' L':'')+' ('+sg(d/q.v*100,1)+'%)'+(dif?' ≠':''),dif}});
+  const o=[['Δ '+l+' vs. anterior',f(i=>P[i-1])]];if(P.length>2)o.push(['Δ '+l+' vs. primeiro',f(()=>P[0])]);return o}
 function table(){const r=run();if(!r)return;compact();
   const rows=new Map();for(const k of r.keys)for(const x of r.groups.get(k).items.values())if(!rows.has(x.abbr))rows.set(x.abbr,x.cat);
   const ab=r.sortI([...rows.keys()].map(a=>({abbr:a}))).map(o=>o.abbr);
@@ -1580,7 +1591,7 @@ function table(){const r=run();if(!r)return;compact();
   const tsv=[['Exame',...heads].join('\t')];let cur=null;
   for(const a of ab){const c=rows.get(a);if(c!==cur){cur=c;h+=`<tr class="cat"><td colspan="${heads.length+1}"><i style="background:${catColor[c]}"></i>${escH(c)}</td></tr>`}
     const xs=r.keys.map(k=>r.groups.get(k).items.get(a)),vs=xs.map(x=>x?String(x.v).replace(/^TXT:/,''):'');
-    h+=`<tr><td>${escH(a)}</td>`+vs.map((v,i)=>{if(c==='Densitometria'&&a==='Aparelho'&&v){let p='';for(let j=i-1;j>=0;j--)if(vs[j]){p=vs[j];break}if(p&&p!==v)return `<td class="hi" title="Aparelho diferente do exame anterior: valores de BMD não são comparáveis">≠ ${escH(v)}</td>`}const f=xs[i]&&(c==='Função pulmonar'?hlTok('pfp',a+' '+v):c==='Densitometria'?(/ T$/.test(a)?hlTok('dmo','X '+v):/ Z$/.test(a)?hlTok('dmo','Z '+v):''):c==='Líquor'?hlTok('liq',a.replace(/^LCR\./,'').replace(/^Cél/,'Cél').replace(/^Prot/,'Prot').replace(/^Glic/,'Glic')+' '+v):c==='Cateterismo'?(/^PAP s\/d/.test(a)?'':hlTok('cat',/^PAPm/.test(a)?'PAP 0/0 (média '+v+')':a.replace(/ \(.*$/,'')+' '+v)):vrFlag(xs[i]));return HLD[f]?`<td class="${HLD[f][0]}" title="${HLD[f][1]}">${escH(v)}</td>`:`<td${f?` class="${f}"`:''}>${escH(v)}</td>`}).join('')+'</tr>';tsv.push([a,...vs].join('\t'))}
+    h+=`<tr><td>${escH(a)}</td>`+vs.map((v,i)=>{if(c==='Densitometria'&&a==='Aparelho'&&v){let p='';for(let j=i-1;j>=0;j--)if(vs[j]){p=vs[j];break}if(p&&p!==v)return `<td class="hi" title="Aparelho diferente do exame anterior: valores de BMD não são comparáveis">≠ ${escH(v)}</td>`}const f=xs[i]&&(c==='Função pulmonar'?hlTok('pfp',a+' '+v):c==='Densitometria'?(/ T$/.test(a)?hlTok('dmo','X '+v):/ Z$/.test(a)?hlTok('dmo','Z '+v):''):c==='Líquor'?hlTok('liq',a.replace(/^LCR\./,'').replace(/^Cél/,'Cél').replace(/^Prot/,'Prot').replace(/^Glic/,'Glic')+' '+v):c==='Cateterismo'?(/^PAP s\/d/.test(a)?'':hlTok('cat',/^PAPm/.test(a)?'PAP 0/0 (média '+v+')':a.replace(/ \(.*$/,'')+' '+v)):vrFlag(xs[i]));return HLD[f]?`<td class="${HLD[f][0]}" title="${HLD[f][1]}">${escH(v)}</td>`:`<td${f?` class="${f}"`:''}>${escH(v)}</td>`}).join('')+'</tr>';tsv.push([a,...vs].join('\t'));if(c==='Densitometria'&&/ BMD$/.test(a)||c==='Função pulmonar'&&/^CVF\b/.test(a))for(const [n,cs] of bmdVar(r,a)){h+=`<tr class="dbmd"><td>${escH(n)}</td>`+cs.map(x=>x?`<td${x.dif?' class="hi" title="Aparelhos diferentes: os valores de BMD não são comparáveis"':''}>${escH(x.t)}</td>`:'<td></td>').join('')+'</tr>';tsv.push([n,...cs.map(x=>x?x.t:'')].join('\t'))}}
   $('tab').innerHTML=h+'</tbody>';lastTSV=tsv.join('\n');$('tabWrap').style.display=ab.length?'':'none';
   if(ab.length)$('tabWrap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1400)}
@@ -1669,7 +1680,27 @@ function vrFit(x){if(x&&x.ff!==undefined)return x.ff;const vv=vrVal(x);if(!vv)re
 function vrFlag(x){if(x&&x.fl!==undefined)return x.fl;if(!x||(x.abbr in AUTO)||/^(E2|FSH|LH|TestoT|TestoL|TestoBio|Prog|SDHEA|17OHP|SHBG)$/.test(x.abbr))return null;if(x.abbr==='VitD'){const vs=String(x.v).replace(/^TXT:/,'').trim();const n=numOf(vs.replace(/^[<>\u2264\u2265]\s*/,''));if(isNaN(n))return null;if(/^[>\u2265]/.test(vs))return n>=100?'hi':null;return n<30?'lo':(n>100?'hi':null)}{const vs=String(x.v).replace(/^TXT:/,'').trim();const sm=/^([<>\u2264\u2265])\s*(-?\d+(?:,\d+)?)/.exec(vs);if(sm){const n=numOf(sm[2]);const rs=vrRanges(x).filter(r=>!r.pct&&[r.lo,r.hi].some(b=>isFinite(b)&&b!==0&&n/b<50&&b/n<50));if(!rs.length)return null;if(/[<\u2264]/.test(sm[1])&&rs.every(r=>isFinite(r.lo)&&n<=r.lo))return 'lo';if(/[>\u2265]/.test(sm[1])&&rs.every(r=>isFinite(r.hi)&&n>=r.hi))return 'hi';return null}}const ok=vrFit(x);if(!ok)return null;
   const abs=ok.filter(o=>!o.r.pct),vv=vrVal(x),use=abs.length?abs:(vv&&vv.pct!=null?[]:ok);if(!use.length)return null;
   if(use.some(({r,v})=>v>=r.lo&&v<=r.hi))return null;if(use.every(({r,v})=>v>r.hi))return 'hi';if(use.every(({r,v})=>v<r.lo))return 'lo';return null}
-const tok=x=>{const t=x.abbr+' '+String(x.v).replace(/^TXT:/,''),f=vrFlag(x);return {t,h:f?`<span class="hl ${f}" title="${f==='hi'?'Acima':'Abaixo'} do valor de referência">${escH(t)}</span>`:escH(t),f}};
+/* Destaque do resultado colado, que não traz a referência. Ordem: destaque copiado do próprio extrator; referência de um laudo aberto; referência guardada de laudos já lidos neste navegador (só exame e faixa, nada do paciente); faixa usual de adulto, larga o bastante para os dois sexos */
+const VRU={Hb:[12,17.5],Ht:[36,52],Hem:[3.9,5.9],VCM:[80,100],HCM:[26,34],CHCM:[31,36.5],RDW:[,15],Leuco:[3500,11000],Neut:[1700,8000],Linf:[900,4000],Mono:[,1000],Eos:[,500],Baso:[,200],Plaq:[150000,450000],Ret:[.5,2.5],Cr:[,1.3],Ur:[,50],TFG:[60,],Na:[135,145],K:[3.5,5.1],Cl:[98,107],Mg:[1.6,2.6],Ca:[8.5,10.5],P:[2.5,4.5],AcUr:[,7],'P/C':[,.2],Prot24h:[,.15],RAC:[,30],AST:[,40],ALT:[,41],FA:[,130],GGT:[,60],BT:[,1.2],BD:[,.4],BI:[,1],Alb:[3.5,5.2],PT:[6,8.3],Amil:[,110],Lip:[,60],LDH:[,250],INR:[,1.2],AtvP:[70,],'TTPa.R':[,1.2],Fib:[200,400],PCR:[,5],PCRus:[,5],VHS:[,20],CPK:[,200],Aldol:[,7.6],Ferritina:[15,400],Ferro:[50,170],SatTf:[20,50],Transf:[200,360],Glic:[70,99],HbA1c:[,5.6],CT:[,190],HDL:[40,],TG:[,150],TSH:[.4,4.5],T4L:[.7,1.8],PTH:[15,65],B12:[200,900],C3:[90,180],C4:[10,40],IgG:[700,1600],IgA:[70,400],IgM:[40,230],'U1.Leuco':[,10000],'U1.Hem':[,10000],'GasoA.pH':[7.35,7.45],'GasoA.pCO2':[35,45],'GasoA.Bic':[22,26]};
+const VRSX=/^(Hb|Ht|Hem|Cr|AcUr|Ferritina|Ferro|CPK|VHS|GGT|HDL|TFG|PT|TTPa|TP|DD)$/,FLG=new Map(),vrN=b=>[b[0]??-Infinity,b[1]??Infinity];
+const vrUn=x=>{const f=vrFit(x);if(!f)return null;const abs=f.filter(o=>!o.r.pct),u=(abs.length?abs:f).map(o=>o.r);if(new Set(u.map(r=>r.lo+'|'+r.hi)).size!==1)return null;const r=u[0],v=vrVal(x),sc=(abs.length&&r.mil&&v&&Math.abs(v.v/(isFinite(r.hi)?r.hi:r.lo))>5)?1000:1;return {b:[r.lo*sc,r.hi*sc],pct:!abs.length}};
+const fgK=x=>(x.date?x.date.y+'-'+x.date.m+'-'+x.date.d:'')+'|'+x.abbr+'|'+((/[<>≤≥]?\d[\d.,]*/.exec(String(x.v))||[''])[0]);
+function vrMem(){try{const m=JSON.parse(localStorage.getItem('ext-vr'));return m&&typeof m==='object'?m:{}}catch(e){return {}}}
+function cpDestaca(res){const M=vrMem(),A={};let novo=false;const ok=a=>!(a in AUTO)&&!/^(E2|FSH|LH|TestoT|TestoL|TestoBio|Prog|SDHEA|17OHP|SHBG|VitD)$/.test(a);
+  for(const x of res){if(x.cp||!ok(x.abbr)||x.cat==='Sorologias e infecção'||/^PCR/.test(x.abbr)&&!(x.pcrK&&/mg\/L$/.test(x.v)))continue;const u=vrUn(x);if(!u||u.pct&&x.abbr!=='Ret'&&DIFF.has(x.abbr))continue;const b=u.b;A[x.abbr]=b;
+    const us=VRU[x.abbr]&&vrN(VRU[x.abbr]);if(VRSX.test(x.abbr)||!us||[0,1].some(i=>isFinite(b[i])&&isFinite(us[i])&&b[i]>0&&(b[i]/us[i]>3||us[i]/b[i]>3)))continue;
+    const g=b.map(v=>isFinite(v)?v:null);if(JSON.stringify(M[x.abbr])!==JSON.stringify(g)){M[x.abbr]=g;novo=true}}
+  if(novo)try{localStorage.setItem('ext-vr',JSON.stringify(M))}catch(e){}
+  for(const x of res){if(!x.cp||x.src||!ok(x.abbr)||/^(Sorologias e infecção|Função pulmonar|Cateterismo|Líquor|Densitometria)$/.test(x.cat))continue;const a=x.abbr,t=String(x.v).replace(/^TXT:/,'').trim(),cf=FLG.get(fgK(x));x.fl=cf==='n'?null:cf||null;
+    const o=A[a]?'de laudo aberto':M[a]?'de laudos já lidos neste navegador':'usual de adulto',b=A[a]||(M[a]?vrN(M[a]):VRU[a]&&vrN(VRU[a]));if(!b||/\(\?\)/.test(t)||DIFF.has(a)&&/^\S*%$/.test(t))continue;
+    const s=(/^[<>≤≥]/.exec(t)||[''])[0];let v=numOf(t.replace(/^[<>≤≥]\s*/,'')),k=1;if(isNaN(v))continue;
+    if(a==='Leuco'&&v<100&&v>0||a==='Plaq'&&v<1000&&v>0||DIFF.has(a)&&v<100&&/^\d+,\d/.test(t))k=.001;else if(a==='P/C'&&v>30||a==='Prot24h'&&v>50)k=1000;
+    const lo=b[0]*k,hi=b[1]*k;x.ff=[{r:{lo,hi},v}];x.vrO=o;
+    if(cf===undefined)x.fl=/[<≤]/.test(s)?(isFinite(lo)&&v<=lo?'lo':null):/[>≥]/.test(s)?(isFinite(hi)&&v>=hi?'hi':null):v>hi?'hi':v<lo?'lo':null}}
+// o "Copiar" do extrator leva no texto formatado o que estava alterado (data-f); aqui isso é recuperado
+function cpMarcas(html){if(!html||!/data-f=/.test(html))return;const D=new DOMParser().parseFromString(html,'text/html');for(const e of D.querySelectorAll('[data-f]'))if(/^(hi|lo|n)$/.test(e.dataset.f)&&!e.querySelector('[data-f]'))e.textContent=e.textContent+'\u0001'+e.dataset.f;for(const b of D.querySelectorAll('br'))b.replaceWith('\n');
+  const C=cpParse(D.body.textContent,{dflt:null,dif:'both'});if(C)for(const x of C.res){const m=/^(.*?)\u0001(hi|lo|n)/.exec(x.v);if(m)FLG.set(fgK({...x,v:m[1]}),m[2])}}
+const tok=x=>{const t=x.abbr+' '+String(x.v).replace(/^TXT:/,''),f=vrFlag(x);return {t,h:f?`<span class="hl ${f}" title="${f==='hi'?'Acima':'Abaixo'} do valor de referência${x.vrO?' ('+x.vrO+')':''}">${escH(t)}</span>`:vrFit(x)&&!x.vrO||FLG.get(fgK(x))==='n'?`<span class="vn">${escH(t)}</span>`:escH(t),f}};
 function graph(){const r=run();if(!r)return;const w=$('graphWrap');
   const keys=[...r.keys].sort((a,b)=>a-b);const S=new Map();
   for(const k of keys){const g=r.groups.get(k);for(const x of g.items.values()){if(x.abbr in AUTO||x.cat==='Sorologias e infecção')continue;const vs=String(x.v).replace(/^TXT:/,'').trim();if(/^[<>\u2264\u2265]/.test(vs))continue;const v=numOf(vs);if(isNaN(v))continue;if(!S.has(x.abbr))S.set(x.abbr,[]);S.get(x.abbr).push({d:g.d,v,t:vs,f:vrFlag(x),x})}}
@@ -1682,21 +1713,29 @@ function graph(){const r=run();if(!r)return;const w=$('graphWrap');
   for(const cb of $('gSel').querySelectorAll('input'))cb.onchange=()=>{graph.sel=[...$('gSel').querySelectorAll('input:checked')].map(c=>c.value);drawCharts(S,graph.sel,r)};
   drawCharts(S,sel,r);w.hidden=false;
   w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-function drawCharts(S,sel,r){const W=300,H=150,L=48,Rr=20,T=16,B=30;
-  $('gCharts').innerHTML=sel.length?sel.map(a=>{const P=S.get(a);const rg=(()=>{const f=vrFit(P[P.length-1].x);if(!f)return null;const abs=f.filter(o=>!o.r.pct);const u=(abs.length?abs:f).map(o=>o.r);const k=new Set(u.map(r=>r.lo+'|'+r.hi));if(k.size!==1)return null;const r=u[0];const sc=(abs.length&&u[0].mil&&Math.abs(P[P.length-1].v/(isFinite(r.hi)?r.hi:r.lo))>5)?1000:1;return [r.lo*sc,r.hi*sc]})();
-    let lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v));if(rg){if(isFinite(rg[0]))lo=Math.min(lo,rg[0]);if(isFinite(rg[1]))hi=Math.max(hi,rg[1])}
-    if(hi===lo){hi+=Math.abs(hi)*.1||1;lo-=Math.abs(lo)*.1||1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
-    const t0=P[0].d?Date.UTC(P[0].d.y,P[0].d.m-1,P[0].d.d,P[0].d.h||0,P[0].d.mi||0):0,tt=p=>p.d?Date.UTC(p.d.y,p.d.m-1,p.d.d,p.d.h||0,p.d.mi||0):0,span=tt(P[P.length-1])-t0;
-    const X=(p,i)=>L+(P.length===1?(W-L-Rr)/2:(span>0?(tt(p)-t0)/span:i/(P.length-1))*(W-L-Rr)),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
-    const fmtN=v=>{const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('pt-BR'):(a>=100?String(Math.round(v)):a>=10?v.toFixed(1):v.toFixed(2)).replace('.',',')};
-    let g='';if(rg){const y1=Y(isFinite(rg[1])?Math.min(rg[1],hi):hi),y2=Y(isFinite(rg[0])?Math.max(rg[0],lo):lo);g+=`<rect class="band" x="${L}" y="${y1.toFixed(1)}" width="${W-L-Rr}" height="${Math.max(0,y2-y1).toFixed(1)}"/>`}
-    for(const v of [lo+pad,hi-pad])g+=`<line class="ax" x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L-4}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end">${fmtN(v)}</text>`;
-    g+=`<polyline class="ln" points="${P.map((p,i)=>X(p,i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;
-    const anos=new Set(P.map(p=>p.d&&p.d.y)).size>1,nec=anos?50:34,xU=X(P[P.length-1],P.length-1);let xr=-99;
-    P.forEach((p,i)=>{const lbl=p.d?String(p.d.d).padStart(2,'0')+'/'+String(p.d.m).padStart(2,'0'):'s/d',lb=lbl+(anos&&p.d?'/'+String(p.d.y).slice(-2):''),x0=X(p,i),ult=i===P.length-1;g+=`<circle class="pt ${p.f||''}" cx="${X(p,i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.6"><title>${escH(lbl+(p.d?'/'+p.d.y:'')+': '+a+' '+p.t)}</title></circle>`;if(ult||(x0-xr>nec&&xU-x0>nec*1.5)){xr=x0+(i?0:nec/2);g+=`<text x="${x0.toFixed(1)}" y="${H-12}" text-anchor="${i===P.length-1&&P.length>1?'end':i===0&&P.length>1?'start':'middle'}">${lb}</text>`}});
-    const lp=P[P.length-1];g+=`<text class="vl" x="${Math.min(X(lp,P.length-1),W-Rr-2).toFixed(1)}" y="${(Y(lp.v)-7).toFixed(1)}" text-anchor="end">${escH(lp.t)}</text>`;
-    const ref=rg?(isFinite(rg[0])&&isFinite(rg[1])?fmtN(rg[0])+'–'+fmtN(rg[1]):isFinite(rg[1])?'até '+fmtN(rg[1]):'> '+fmtN(rg[0])):'';
-    return `<figure class="chart" style="margin:0"><h3>${escH(a)}<span>${ref?'VR '+ref:''}</span></h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escH('Evolução de '+a)}">${g}</svg></figure>`}).join(''):'<span class="empty">Marque um ou mais exames acima.</span>'}
+function drawCharts(S,sel,r){$('gCharts').innerHTML=sel.length?sel.map(a=>{const c=chart1(a,S.get(a),300,150);return `<figure class="chart" data-a="${escH(a)}" role="button" tabindex="0" aria-label="${escH('Ampliar gráfico de '+a)}" title="Clique para ampliar"><h3>${escH(a)}<span>${c.ref}</span></h3>${c.svg}</figure>`}).join(''):'<span class="empty">Marque um ou mais exames acima.</span>';
+  for(const f of $('gCharts').querySelectorAll('.chart')){f.onclick=()=>amplia(f.dataset.a,S);f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();amplia(f.dataset.a,S)}}}}
+function amplia(a,S){const d=$('gZoom'),des=()=>{const c=chart1(a,S.get(a),Math.max(300,Math.min(1160,innerWidth-64)),Math.max(220,Math.min(600,innerHeight-170)),true);$('gZT').textContent=a;$('gZR').textContent=c.ref;$('gZS').innerHTML=c.svg;const v=$('gZS').firstChild,b=v.viewBox.baseVal;v.style.width=b.width+'px'};des();if(!d.open)d.showModal();onresize=des;d.onclose=()=>{onresize=null};d.onclick=e=>{if(e.target===d)d.close()}}
+// um gráfico de evolução; big = ampliado, com o valor em cada ponto e mais linhas de escala
+function chart1(a,P,W,H,big){const L=big?62:48,Rr=big?30:20,T=big?30:16,B=big?38:30,n=P.length,ux=P[n-1].x,un=vrUn(ux),rg=un&&un.b;
+  let lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v));if(rg){if(isFinite(rg[0]))lo=Math.min(lo,rg[0]);if(isFinite(rg[1]))hi=Math.max(hi,rg[1])}
+  if(hi===lo){hi+=Math.abs(hi)*.1||1;lo-=Math.abs(lo)*.1||1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const tt=p=>p.d?Date.UTC(p.d.y,p.d.m-1,p.d.d,p.d.h||0,p.d.mi||0):0,t0=tt(P[0]),span=tt(P[n-1])-t0;
+  const X=(p,i)=>L+(n===1?(W-L-Rr)/2:(span>0?(tt(p)-t0)/span:i/(n-1))*(W-L-Rr)),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const fmtN=v=>{const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('pt-BR'):(a>=100?String(Math.round(v)):a>=10?v.toFixed(1):v.toFixed(2)).replace('.',',')};
+  let g='';if(rg){const y1=Y(isFinite(rg[1])?Math.min(rg[1],hi):hi),y2=Y(isFinite(rg[0])?Math.max(rg[0],lo):lo);g+=`<rect class="band" x="${L}" y="${y1.toFixed(1)}" width="${W-L-Rr}" height="${Math.max(0,y2-y1).toFixed(1)}"/>`}
+  const a0=lo+pad,a1=hi-pad;for(const v of big?[0,1,2,3,4].map(k=>a0+(a1-a0)*k/4):[a0,a1])g+=`<line class="ax" x1="${L}" x2="${W-Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end">${fmtN(v)}</text>`;
+  g+=`<polyline class="ln" points="${P.map((p,i)=>X(p,i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;
+  const anos=new Set(P.map(p=>p.d&&p.d.y)).size>1,nec=(anos?50:34)+(big?14:0),xU=X(P[n-1],n-1);let xr=-99,vl='';const cx=[];
+  P.forEach((p,i)=>{const dm=p.d?pad2(p.d.d)+'/'+pad2(p.d.m):'s/d',lb=dm+(anos&&p.d?'/'+String(p.d.y).slice(-2):''),x0=X(p,i),y0=Y(p.v),ult=i===n-1;
+    g+=`<circle class="pt ${p.f||''}" cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="${big?5:3.6}"><title>${escH(dm+(p.d?'/'+p.d.y:'')+': '+a+' '+p.t)}</title></circle>`;
+    if(ult||(x0-xr>nec&&xU-x0>nec*1.5)){xr=x0+(i?0:nec/2);g+=`<text x="${x0.toFixed(1)}" y="${H-12}" text-anchor="${ult&&n>1?'end':i===0&&n>1?'start':'middle'}">${lb}</text>`}
+    // valor: acima do ponto; abaixo quando a linha passa por cima. No ampliado, um por ponto, sem sobrepor
+    if(big||ult){const tx=p.t.replace(/\s*mg\/L$/,''),w=tx.length*(big?7.4:6)+4,an=x0+w/2>W?'end':x0-w/2<L?'start':'middle',xa=!big?x0-w:an==='end'?x0-w:an==='start'?x0:x0-w/2,viz=[P[i-1],P[i+1]].filter(Boolean),baixo=viz.length&&viz.every(q=>q.v>p.v),opc=(baixo?[18,-10]:[-10,18]).map(d=>y0+d).filter(y=>y>10&&y<H-B+(big?14:5));
+      const y=opc.find(y=>!cx.some(c=>xa<c[1]&&xa+w>c[0]&&Math.abs(c[2]-y)<14));if(y!==undefined){cx.push([xa,xa+w,y]);vl+=`<text class="vl ${p.f||''}" x="${x0.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${big?an:'end'}">${escH(tx)}</text>`}}});
+  const ref=rg?'VR '+(isFinite(rg[0])&&isFinite(rg[1])?fmtN(rg[0])+'–'+fmtN(rg[1]):isFinite(rg[1])?'até '+fmtN(rg[1]):'> '+fmtN(rg[0]))+(ux.vrO==='usual de adulto'?' (usual)':''):'';
+  return {ref:escH((/mg\/L$/.test(P[n-1].t)?'mg/L'+(ref?' · ':''):'')+ref).replace(/^/,''),svg:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escH('Evolução de '+a+': '+P.map(p=>(p.d?pad2(p.d.d)+'/'+pad2(p.d.m)+'/'+p.d.y+' ':'')+p.t).join(', '))}">${g}${vl}</svg>`}}
+const pad2=x=>String(x).padStart(2,'0');
 // curva de proteinúria: relação proteína/creatinina em g/g e, se houver, proteinúria de 24 h em g
 function protSer(res){const Z=x=>String(x).padStart(2,'0'),o={'P/C':new Map(),Prot24h:new Map()};let sup=false,sd=0;
   for(const x of res){const M=o[x.abbr];if(!M)continue;const t=String(x.v).replace(/^TXT:/,'').trim(),s=(/^[<>≤≥]/.exec(t)||[''])[0],v0=numOf(t.replace(/^[<>≤≥]\s*/,''));if(isNaN(v0))continue;if(!x.date){sd++;continue}
@@ -1803,16 +1842,16 @@ $('bEx').onclick=()=>{$('inp').value=SAMPLE;compact()};
 $('bAdd').onclick=()=>{const t=$('inp').value;if(!t.trim()){toast('Cole um laudo antes');return}STASH.push({text:t,label:stashLabel(t)});$('inp').value='';stashDraw();compact();$('inp').focus();toast('Laudo guardado — cole o próximo')};
 $('bOcrRaw').onclick=()=>{const t=$('ocrRaw').textContent;try{navigator.clipboard.writeText(t).then(()=>toast('Leitura bruta copiada'))}catch(e){}};
 {const rr=()=>{if(STASH.length||$('inp').value.trim())($('outT').textContent==='Exames por categoria'?categ:compact)()};for(const el of [...document.querySelectorAll('input[name=dmoEx]'),$('dmoDev'),$('dmoDt')])for(const ev of ['change','input'])el.addEventListener(ev,rr)}
-$('bClr').onclick=()=>{for(const el of document.querySelectorAll('input[name=dmoEx]'))el.checked=false;$('dmoDev').value='';$('dmoDt').value='';try{$('ocrRaw').textContent='';$('ocrRawW').hidden=true}catch(e){}STASH.length=0;stashDraw();$('inp').value='';$('legend').hidden=true;$('graphWrap').hidden=$('ptWrap').hidden=true;graph.sel=null;$('out').innerHTML=VAZIO;$('det').textContent='';$('tabWrap').style.display='none';$('unkWrap').style.display='none'};
-$('bCopy').onclick=()=>{const o=$('out');if(o.querySelector('.empty'))return;const txt=o.textContent;const c=o.cloneNode(true);c.querySelectorAll('.hl').forEach(e=>{const b=document.createElement('b');b.textContent=e.textContent;e.replaceWith(b)});const html='<div>'+c.innerHTML.split('\n').join('<br>')+'</div>';copyRich(txt,html)};
+$('bClr').onclick=()=>{FLG.clear();for(const el of document.querySelectorAll('input[name=dmoEx]'))el.checked=false;$('dmoDev').value='';$('dmoDt').value='';try{$('ocrRaw').textContent='';$('ocrRawW').hidden=true}catch(e){}STASH.length=0;stashDraw();$('inp').value='';$('legend').hidden=true;$('graphWrap').hidden=$('ptWrap').hidden=true;graph.sel=null;$('out').innerHTML=VAZIO;$('det').textContent='';$('tabWrap').style.display='none';$('unkWrap').style.display='none'};
+$('bCopy').onclick=()=>{const o=$('out');if(o.querySelector('.empty'))return;const txt=o.textContent;const c=o.cloneNode(true);c.querySelectorAll('.hl').forEach(e=>{const b=document.createElement('b');b.textContent=e.textContent;if(!e.classList.contains('dmo'))b.dataset.f=e.classList.contains('lo')?'lo':'hi';e.replaceWith(b)});c.querySelectorAll('.vn').forEach(e=>{e.removeAttribute('class');e.dataset.f='n'});const html='<div>'+c.innerHTML.split('\n').join('<br>')+'</div>';copyRich(txt,html)};
 // colar no próprio resultado: entra como item guardado (com × para tirar) e tudo é refeito junto
-function colaComp(t){if(!t||!t.trim())return;const C=cpParse(t,{dflt:null});let txt=C?C.used.join('\n'):t;if(!C){let n=0;try{const p=parse(t,{dif:val('dif'),dflt:null});n=p.res.length+(p.pfp||p.eco||p.cat||p.liq||p.dmo?1:0)}catch(e){}if(!n){toast('Não reconheci exames no texto colado');return}}
+function colaComp(t,html){if(!t||!t.trim())return;try{cpMarcas(html)}catch(e){}const C=cpParse(t,{dflt:null});let txt=C?C.used.join('\n'):t;if(!C){let n=0;try{const p=parse(t,{dif:val('dif'),dflt:null});n=p.res.length+(p.pfp||p.eco||p.cat||p.liq||p.dmo?1:0)}catch(e){}if(!n){toast('Não reconheci exames no texto colado');return}}
   if(STASH.some(x=>x.text===txt)){toast('Esse resultado já foi colado');return}
   STASH.push({text:txt,label:stashLabel(txt)});stashDraw();graph.sel=null;compact();const nd=last?last.keys.length:0;if($('tabWrap').style.display!=='none')table();if(!$('graphWrap').hidden)graph();
   toast(C&&C.semAno?'Datas sem ano: usei a mais recente. Confira':nd>1?nd+' datas reunidas: use Tabela ou Gráfico':'Resultado colado')}
 {const o=$('out');o.addEventListener('beforeinput',e=>e.preventDefault());o.addEventListener('input',()=>{if(STASH.length||$('inp').value.trim())($('outT').textContent==='Exames por categoria'?categ:compact)();else o.innerHTML=VAZIO});
- o.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&t.trim()){e.preventDefault();colaComp(t)}});
- $('bCola').onclick=async()=>{let t=null;try{t=await navigator.clipboard.readText()}catch(e){}if(t==null){o.focus();toast('Use Ctrl + V (ou toque e segure) no campo')}else if(!t.trim())toast('Não há texto copiado');else colaComp(t)}}
+ o.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text/plain');if(t&&t.trim()){e.preventDefault();colaComp(t,e.clipboardData.getData('text/html'))}});
+ $('bCola').onclick=async()=>{let t=null,h='';try{for(const i of await navigator.clipboard.read()){if(i.types.includes('text/html'))h=await(await i.getType('text/html')).text();if(i.types.includes('text/plain'))t=await(await i.getType('text/plain')).text()}}catch(e){}if(t==null)try{t=await navigator.clipboard.readText()}catch(e){}if(t==null){o.focus();toast('Use Ctrl + V (ou toque e segure) no campo')}else if(!t.trim())toast('Não há texto copiado');else colaComp(t,h)}}
 $('bCopyT').onclick=()=>copy(lastTSV);
 for(const el of document.querySelectorAll('input[type=radio]'))el.addEventListener('change',()=>{try{localStorage.setItem('ext-'+el.name,el.value)}catch(e){}if(last&&(STASH.length||$('inp').value.trim()))($('outT').textContent==='Exames por categoria'?categ:compact)()});
 try{for(const nm of ['df','ord','dif','pcrU','dmoSc','ocrEng']){const v=localStorage.getItem('ext-'+nm);const el=v&&document.querySelector(`input[name=${nm}][value="${v}"]`);if(el)el.checked=true}}catch(e){}
