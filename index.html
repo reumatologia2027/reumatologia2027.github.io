@@ -255,7 +255,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
     </section>
   </div>
 </main>
-<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v298</b></p>
+<p class="note">Tudo roda no seu navegador; o texto colado não é enviado a lugar nenhum. Confira sempre com o laudo original. <b>Versão 02/01 · v299</b></p>
 </div>
 <div class="wrap" id="pNot" role="tabpanel" aria-labelledby="aNot" hidden><main class="app"><div class="body"><section class="card nt">
 <details id="nEnt"><summary>Entrar para usar em qualquer computador ou celular</summary><form id="nLogin"><label>E-mail<input type="email" id="nMail" autocomplete="username" required></label><label>Senha do login<input type="password" id="nSen" autocomplete="current-password" required></label><label class="nck"><input type="checkbox" id="nFica"> Continuar conectado neste computador</label><p>Marque só em computador seu. A senha do login não abre as anotações: elas têm a própria senha.</p><div class="bt"><button class="pri">Entrar</button></div></form></details>
@@ -385,7 +385,7 @@ body.imp{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 <div class="cxv" id="cxcri" hidden>
 <p class="cxsub">Critérios de classificação. Servem para padronizar a classificação e não substituem o diagnóstico clínico.</p>
 <div class="gcf"><label><span>Critério</span><select id="crS"></select></label></div>
-<div class="cxres" aria-live="polite"><div class="gcpr"><span id="crH">Pontos</span><b id="crR">0</b><small id="crX"></small><em id="crC"></em></div><div class="cxact"><input type="date" id="crDt" aria-label="Data da avaliação"><button type="button" class="pri" id="crL">Levar para o relatório</button><button type="button" id="crCp">Copiar</button><button type="button" id="crZ">Zerar</button></div></div>
+<div class="cxres" aria-live="polite"><div class="gcpr"><span id="crH">Pontos</span><b id="crR">0</b><small id="crX"></small><em id="crC"></em></div><div class="cxact"><button type="button" class="pri" id="crL">Levar para o relatório</button><button type="button" id="crCp">Copiar</button><button type="button" id="crZ">Zerar</button></div></div>
 <p class="gcm" id="crM" role="status"></p>
 <div id="crB"></div>
 <p class="cxnote" id="crN"></p>
@@ -2814,15 +2814,15 @@ function crConta(k){const c=CRI[k],s=crS(k),m=x=>s.on.has(x),it=[];let p=0;for(c
  const i=x=>m('i.'+x),r=c.calc?c.calc(i,p,s.o):{num:p,cut:c.cut,ok:p>=c.cut,d:''},falta=(c.req||[]).filter(x=>!m('r.'+x[0])).map(x=>x[2]),e=c.extra?.(i);if(e)falta.push(e);const ex=!!c.ex&&m('x'),ok=r.ok&&!falta.length&&!ex,hs=k=='hs',tem=it.length>0;
  const lt=it.filter(x=>x[3]).map(x=>x[3]+(!pN(x[2],s.o)?'':' ('+sinal(pN(x[2],s.o))+')')),pt=r.cut?sinal(r.num)+(r.num==1?' ponto':' pontos')+(hs?' (ponto de corte: 169)':' (mínimo de '+n1(r.cut)+')'):'';
  const t=(hs?pt:(ok?'Preenche os critérios':'Não preenche os critérios')+(pt?', com '+pt:'')+(ok&&r.d?', '+r.d:''))+(lt.length?': '+lt.join(', '):'')+'.'+(!ok&&falta.length?' Requisito não confirmado: '+falta.join(', ')+'.':'')+(ex?' Há critério de exclusão.':'');return{...r,ok,falta,ex,tem,t,hs}}
-function crDes(){const c=CRI[crK],s=crS(crK),B=g('crB'),ck=(q,n,tp,nm)=>'<label class="cxck"><input type="'+(tp||'checkbox')+'"'+(nm?' name="'+nm+'"':'')+' data-cr="'+q+'"'+(s.on.has(q)?' checked':'')+'> <span>'+n+'</span></label>';g('crS').value=crK;g('crDt').value=s.d;
+function crDes(){const c=CRI[crK],s=crS(crK),B=g('crB'),ck=(q,n,tp,nm)=>'<label class="cxck"><input type="'+(tp||'checkbox')+'"'+(nm?' name="'+nm+'"':'')+' data-cr="'+q+'"'+(s.on.has(q)?' checked':'')+'> <span>'+n+'</span></label>';g('crS').value=crK;
  B.innerHTML=(c.req?'<div class="cxbox"><h4>Obrigatório para aplicar</h4>'+c.req.map(x=>ck('r.'+x[0],x[1])).join('')+'</div>':'')+(c.ex?'<div class="cxbox"><h4>Exclusão</h4>'+ck('x','Há '+c.ex)+'</div>':'')+(c.opt?'<div class="cxbox"><label class="cxck"><input type="checkbox" data-co'+(s.o?' checked':'')+'> <span>'+c.opt[0]+'</span></label></div>':'')+c.dom.map(([t,md,l,op],j)=>op&&!s.o?'':'<div class="cxbox"><h4>'+t+(md=='m'&&l.length>1?' <small>conta o de maior peso</small>':'')+'</h4>'+l.map(x=>ck('i.'+x[0],x[1]+(t.includes('não pontua')?'':' <b class="crp">'+sinal(pN(x[2],s.o))+(Math.abs(pN(x[2],s.o))==1?' ponto':' pontos')+'</b>'),md=='r'?'radio':'',md=='r'?'cr'+crK+j:'')).join('')+'</div>').join('');
  for(const x of B.querySelectorAll('[data-cr]'))x.onchange=()=>{if(x.type=='radio')for(const y of B.querySelectorAll('[name="'+x.name+'"]'))s.on.delete(y.dataset.cr);x.checked?s.on.add(x.dataset.cr):s.on.delete(x.dataset.cr);crCalc()};const o=B.querySelector('[data-co]');if(o)o.onchange=()=>{s.o=o.checked;crDes();B.querySelector('[data-co]').focus()};
  g('crN').innerHTML=(c.nota?c.nota+'<br>':'')+'Fonte: '+c.f+'.';crCalc()}
 function crCalc(){const v=crConta(crK);g('crH').textContent='Pontos';g('crR').textContent=sinal(v.num);g('crX').textContent=v.cut?(v.hs?'corte: 169':'mínimo: '+n1(v.cut)):'';cls(g('crC'),!v.tem?'':v.hs?v.num>=169?'provável':'abaixo do corte':v.ok?'preenche os critérios'+(v.d?' · '+v.d:''):'não preenche',v.hs?v.num>=169?'l3':'l1':v.ok?'l1':'l2');g('crM').textContent=v.tem&&v.falta.length?'Falta confirmar: '+v.falta.join(', ')+'.':v.ex?'Com critério de exclusão, a classificação não se aplica.':'';return v}
-const crUm=k=>{if(!CS[k])return null;const v=crConta(k);return v.tem?{K:[],ld:CRI[k].ld,cr:{[k]:{t:v.t,d:br(CS[k].d)}}}:null},FC='Marque os itens presentes.';
+const crUm=k=>{if(!CS[k])return null;const v=crConta(k);return v.tem?{K:[],ld:CRI[k].ld,cr:{[k]:{t:v.t}}}:null},FC='Marque os itens presentes.';
 // itens achados no prontuário colado nos impressos: marca aqui, para conferência, e devolve a soma e a frase
-window.calcCri=(k,on)=>{if(!CRI[k])return null;crK=k;CS[k]={on:new Set(on),o:false,d:hoje()};crDes();const v=crConta(k);return v.tem?{ok:v.ok,t:v.t,num:v.num}:null};
-g('crS').onchange=e=>{crK=e.target.value;crDes()};g('crDt').onchange=e=>{crS(crK).d=e.target.value};g('crL').onclick=()=>{const d=crUm(crK);d?levar(d):g('crM').textContent=FC};g('crCp').onclick=()=>{const d=crUm(crK);if(!d){g('crM').textContent=FC;return}const x=d.cr[crK];copia('- '+(x.d?'('+x.d+') ':'')+'Critérios '+CRI[crK].c+': '+x.t[0].toLowerCase()+x.t.slice(1))};g('crZ').onclick=()=>{delete CS[crK];crDes()};
+window.calcCri=(k,on)=>{if(!CRI[k])return null;crK=k;CS[k]={on:new Set(on),o:false};crDes();const v=crConta(k);return v.tem?{ok:v.ok,t:v.t,num:v.num}:null};
+g('crS').onchange=e=>{crK=e.target.value;crDes()};g('crL').onclick=()=>{const d=crUm(crK);d?levar(d):g('crM').textContent=FC};g('crCp').onclick=()=>{const d=crUm(crK);if(!d){g('crM').textContent=FC;return}const x=d.cr[crK];copia('- Critérios '+CRI[crK].c+': '+x.t[0].toLowerCase()+x.t.slice(1))};g('crZ').onclick=()=>{delete CS[crK];crDes()};
 
 /* ---------- Tudo o que está preenchido, para os relatórios ---------- */
 const cdRel=()=>{const [a,d]=cdCalc();return a||d?{K:['dm'],mt:{cda:String(a),cda_n:String(d),cda_d:br(g('cdDt').value)}}:null},paRel=()=>{const t=paCalc();return t?{K:['ap'],mt:{pasi:n1(t),ind_d:br(g('paDt').value)}}:null},enRel=()=>{const r=enCalc();return E.size?{K:['ea','ap'],mt:{mases:enU('m')?String(r.m):'',sparcc:enU('s')?String(r.s):'',lei:enU('l')?String(r.l):'',etx:lista(desc()),ind_d:br(g('enDt').value)}}:null},fiRel=()=>{const v=fiCalc();return v.fs.length?null:{K:['fm'],mt:{idg:String(v.i),ess:String(v.e),ind_d:br(g('fiDt').value)}}};
